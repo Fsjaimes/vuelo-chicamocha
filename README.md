@@ -1,8 +1,12 @@
 # Vuelo sobre el Chicamocha
 
-Un vuelo interactivo en 3D sobre el Cañón del Chicamocha (Santander, Colombia), guiado por el scroll y del amanecer al atardecer. Se puede mirar en primera persona desde una cabina del teleférico, un parapente, el puente de Pescadero y un balcón de Cepitá. Incluye un modo para explorar, cambiar la hora y ver las capas de la escena.
+**[Ver el proyecto en línea → vuelo-chicamocha.vercel.app](https://vuelo-chicamocha.vercel.app/)**
 
-Hecho con Vue 3, TypeScript, Vite, Three.js, GLSL, GSAP y Lenis.
+[![El Cañón del Chicamocha al amanecer, con niebla sobre el río](public/compartir.jpg)](https://vuelo-chicamocha.vercel.app/)
+
+Una invitación a conocer Santander, Colombia: un vuelo interactivo en 3D sobre el Cañón del Chicamocha, guiado por el scroll y del amanecer al atardecer. Se puede mirar en primera persona desde una cabina del teleférico, un parapente, el puente de Pescadero y un balcón de Cepitá. Incluye un modo para explorar, cambiar la hora y ver las capas de la escena. Al final, un descenso por las capas del cañón cuenta datos curiosos de la región y propone planes para el viaje.
+
+Diseño y desarrollo: [Frank Jaimes](https://github.com/Fsjaimes). Hecho con Vue 3, TypeScript, Vite, Three.js, GLSL, GSAP y Lenis.
 
 ## Correr el proyecto
 
@@ -14,7 +18,9 @@ npm run build     # deja el sitio estático en dist/
 
 `dist/` se puede subir a cualquier hosting estático. Antes de compilar para publicar, copia `.env.example` como `.env` y pon la dirección final en `SITIO`: sin ella, las redes no muestran la imagen al compartir. Necesita Node 20.19 o superior.
 
-### Publicar en Netlify
+### Publicar
+
+En **Vercel**, donde está publicado, basta con conectar el repositorio: compila con cada push a `main` y la dirección para compartir se pone sola. En **Netlify** también funciona:
 
 - **A mano:** arrastra `dist/` a <https://app.netlify.com/drop>. Con la dirección definitiva en `SITIO`, compila otra vez y arrastra de nuevo la carpeta en la sección Deploys del proyecto.
 - **Desde un repositorio:** Netlify lee `netlify.toml` y pone la dirección solo; no hace falta `.env`.
@@ -28,12 +34,14 @@ npm run build     # deja el sitio estático en dist/
 | `src/escena/` | La escena: un módulo por elemento (terreno, agua, cielo, vegetación, pueblo, teleférico…) |
 | `src/componentes/` | Interfaz en Vue |
 | `src/useVuelo.ts` | Une el scroll, la interfaz y la escena |
-| `src/contenido.ts` | Textos de las paradas |
+| `src/contenido.ts` | Textos de las paradas, datos curiosos, planes y fuentes |
+| `src/imagenes/` | Imágenes de los planes, tomadas de la misma escena |
 
 ## Qué tocar para cambiar algo
 
 - **Ruta de la cámara y hora de cada parada:** `PUNTOS` y `HORAS` en `src/escena/camara.ts`.
 - **Vistas en primera persona:** posición y ruta del parapente en `src/escena/miradores.ts`; textos y límites de giro en `src/contenido.ts`.
+- **Datos y planes de la sección final:** `CAPAS`, `PLANES` y `SABORES` en `src/contenido.ts`. Si cambias un dato, actualiza también `FUENTES`.
 - **Color de la luz a lo largo del día:** tabla `DIA` en `src/escena/luz.ts`.
 - **Cantidad y tamaño de las plantas:** `especies` en `src/escena/vegetacion.ts`.
 - **Ubicación de los lugares:** coordenadas en `src/escena/lugares.ts`.
@@ -48,6 +56,7 @@ npm run build     # deja el sitio estático en dist/
 
 ## Sobre los datos
 
+- **Datos turísticos y curiosos:** cada uno tiene su fuente en `FUENTES`, visible al final de la página. Investigados en diciembre de 2026; precios y horarios no se incluyen porque cambian.
 - **Relieve:** Copernicus DEM GLO-30, 24 × 18 km entre Jordán, Panachi, Pescadero y Cepitá. Una unidad de la escena son 90,9 m en planta y 75 m en altura (exageración de 1,21). La erosión fina cambia la altura unos 13 m en promedio.
 - **Alturas:** se miden desde el río más cercano, para que el agua quede siempre en `y = 0`. `metros()` en `relieve.ts` las devuelve a metros sobre el nivel del mar.
 - **Río, vías, teleférico y lugares:** OpenStreetMap, copia en `herramientas/lugares-osm.json`.
