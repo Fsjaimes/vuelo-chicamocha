@@ -4,7 +4,7 @@
 
 [![El Cañón del Chicamocha al amanecer, con niebla sobre el río](public/compartir.jpg)](https://vuelo-chicamocha.vercel.app/)
 
-Una invitación a conocer Santander, Colombia: un vuelo interactivo en 3D sobre el Cañón del Chicamocha, guiado por el scroll y del amanecer al atardecer. Se puede mirar en primera persona desde una cabina del teleférico, un parapente, el mirador 360° del Parque Nacional del Chicamocha, el puente de Pescadero y un balcón de Cepitá. Incluye un modo para explorar, cambiar la hora y ver las capas de la escena. Al final, un descenso por las capas del cañón cuenta datos curiosos de la región y propone planes para el viaje.
+Una invitación a conocer Santander, Colombia: un vuelo interactivo en 3D sobre el Cañón del Chicamocha, guiado por el scroll y del amanecer al atardecer. Se puede mirar en primera persona desde una cabina del teleférico, un parapente, el mirador 360° del Parque Nacional del Chicamocha, el puente de Pescadero y un balcón de Cepitá. Incluye un modo para explorar, cambiar la hora y ver las capas de la escena. Al final, un descenso por las capas del cañón cuenta datos curiosos de la región, con ilustraciones propias, y presenta su cocina.
 
 Diseño y desarrollo: [Frank Jaimes](https://github.com/Fsjaimes). Hecho con Vue 3, TypeScript, Vite, Three.js, GLSL, GSAP y Lenis.
 
@@ -34,14 +34,15 @@ En **Vercel**, donde está publicado, basta con conectar el repositorio: compila
 | `src/escena/` | La escena: un módulo por elemento (terreno, agua, cielo, vegetación, pueblo, teleférico…) |
 | `src/componentes/` | Interfaz en Vue |
 | `src/useVuelo.ts` | Une el scroll, la interfaz y la escena |
-| `src/contenido.ts` | Textos de las paradas, datos curiosos, planes y fuentes |
-| `src/imagenes/` | Imágenes de los planes, tomadas de la misma escena |
+| `src/contenido.ts` | Textos de las paradas, datos curiosos, platos y fuentes |
+| `src/imagenes/` | Ilustraciones de la sección final, con fondo transparente |
+| `herramientas/ilustraciones/` | Taller donde se modelan: con `npm run dev`, abre `/herramientas/ilustraciones/` y haz clic en una para descargarla |
 
 ## Qué tocar para cambiar algo
 
 - **Ruta de la cámara y hora de cada parada:** `PUNTOS` y `HORAS` en `src/escena/camara.ts`.
 - **Vistas en primera persona:** posición y ruta del parapente en `src/escena/miradores.ts`; textos y límites de giro en `src/contenido.ts`.
-- **Datos y planes de la sección final:** `CAPAS`, `PLANES` y `SABORES` en `src/contenido.ts`. Si cambias un dato, actualiza también `FUENTES`.
+- **Datos y platos de la sección final:** `CAPAS` y `SABORES` en `src/contenido.ts`. Si cambias un dato, actualiza también `FUENTES`.
 - **Parque Nacional del Chicamocha:** monumento, plaza, acuaparque y mirador en `src/escena/parque.ts`.
 - **Color de la luz a lo largo del día:** tabla `DIA` en `src/escena/luz.ts`.
 - **Cantidad y tamaño de las plantas:** `especies` en `src/escena/vegetacion.ts`.
