@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 /** Las redes sociales piden la dirección completa de la imagen: sale de SITIO en el archivo .env.
-    Cuando compila Netlify, la pone él solo en URL. */
+    Vercel y Netlify la ponen solos al compilar. */
 const sitio = (url: string): Plugin => ({
   name: 'sitio',
   transformIndexHtml: { order: 'pre', handler(html) {
@@ -13,8 +13,11 @@ const sitio = (url: string): Plugin => ({
   buildStart() { if (!url) this.warn('Falta SITIO en .env: la vista previa al compartir necesita la dirección final de la página.') },
 })
 
+const { VERCEL_PROJECT_PRODUCTION_URL: vercel, NETLIFY, URL: netlify } = process.env
+const publicada = vercel ? `https://${vercel}` : NETLIFY && netlify || ''
+
 export default defineConfig(({ mode }) => ({
   base: './', // funciona en cualquier carpeta o subdominio estático
-  plugins: [vue(), sitio(loadEnv(mode, '.', 'SITIO').SITIO || (process.env.NETLIFY && process.env.URL) || '')],
+  plugins: [vue(), sitio(loadEnv(mode, '.', 'SITIO').SITIO || publicada)],
   build: { chunkSizeWarningLimit: 900, assetsInlineLimit: 0 },
 }))
