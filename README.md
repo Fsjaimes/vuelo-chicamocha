@@ -36,7 +36,7 @@ En **Vercel**, donde está publicado, basta con conectar el repositorio: compila
 | `src/useVuelo.ts` | Une el scroll, la interfaz y la escena |
 | `src/contenido.ts` | Textos de las paradas, datos curiosos, platos y fuentes |
 | `src/imagenes/` | Ilustraciones de la sección final, con fondo transparente |
-| `herramientas/ilustraciones/` | Taller donde se modelan: con `npm run dev`, abre `/herramientas/ilustraciones/` y haz clic en una para descargarla |
+| `herramientas/ilustraciones/` | Taller donde se modelan en 3D y se pintan con una sola tinta, al estilo del arte guane: con `npm run dev`, abre `/herramientas/ilustraciones/` y haz clic en una para descargarla |
 
 ## Qué tocar para cambiar algo
 
