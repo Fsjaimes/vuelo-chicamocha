@@ -1,5 +1,6 @@
 /* Taller de ilustraciones de la sección final. Con `npm run dev`, abre /herramientas/ilustraciones/:
-   cada figura se modela en 3D, se pinta con una sola tinta, como sobre la roca, y queda como imagen con fondo transparente. Un clic la descarga. */
+   cada figura se modela en 3D, se convierte en dibujo y queda como imagen con fondo transparente.
+   Hay dos estilos: tinta y color, que es el de la página, y una sola tinta, como pintado sobre la roca (agrega ?estilo=roca). Un clic la descarga. */
 import * as T from 'three'
 import { barra as barraBase, caja as cajaBase, follaje as follajeBase, pinta as pintaBase, une } from '../../src/escena/piezas'
 import { TAU, V, azar } from '../../src/escena/util'
@@ -164,7 +165,7 @@ function estratos(): Pieza {
   const l = [caras(v, c)]; for (let i = 0; i < 46; i++) { const x = (rnd() - 0.5) * L * 0.96, z = (rnd() - 0.5) * L * 0.76, y = alto(x, z); if (y < 0.55) continue; l.push(follaje(i + 3, 12, V(x, y + 0.045, z), V(0.05, 0.045, 0.05), 0.034, ['#5d7530', '#6f8a35', '#4f6a2c'])) }
   // amonita, recuerdo del mar que hubo aquí
   const am = Array.from({ length: 90 }, (_, i) => { const a = i * 0.2, r = 0.02 + i * 0.0019; return V(-0.72 + Math.cos(a) * r, -0.5 + Math.sin(a) * r, L * 0.4 + 0.01) }); for (let i = 0; i < 89; i++) l.push(barra(am[i], am[i + 1], 0.008 + i * 0.0003, 0.008 + (i + 1) * 0.0003, i % 4 < 2 ? '#f3dcae' : '#dcbc85', 6))
-  return { mate: l, w: 1000, h: 820, ojo: [3.3, 3.1, 5.4], mira: [0.03, -0.14, 0] }
+  return { mate: l, w: 1000, h: 820, ojo: [3.3, 3.1, 5.4], mira: [0.03, -0.25, 0] }
 }
 
 /** Loza de torno: perfil [radio, altura]. */
@@ -245,12 +246,19 @@ const dato = (salida: string) => new T.ShaderMaterial({
 })
 const COLOR = dato('vec4(pow(vC,vec3(1./2.2)),1.)'), NORMAL = dato('vec4(n,vZ)'), PIEZA = dato('vec4(vP,0.,0.,1.)'), LUZ = new T.MeshLambertMaterial({ side: T.DoubleSide })
 
-const U = { A: { value: null as T.Texture | null }, N: { value: null as T.Texture | null }, I: { value: null as T.Texture | null }, L: { value: null as T.Texture | null }, r: { value: new T.Vector2() }, g: { value: 1 }, franjas: { value: 1 }, salto: { value: 0.09 }, caso: { value: 0 }, arriba: { value: new T.Vector3() }, tinta: { value: new T.Vector3() } }
-const COMUN = `precision highp float; varying vec2 v; uniform sampler2D A,N,I,L; uniform vec2 r; uniform float g,franjas,salto,caso; uniform vec3 tinta,arriba;
+const U = { A: { value: null as T.Texture | null }, N: { value: null as T.Texture | null }, I: { value: null as T.Texture | null }, L: { value: null as T.Texture | null }, S: { value: null as T.Texture | null }, r: { value: new T.Vector2() }, g: { value: 1 }, franjas: { value: 1 }, salto: { value: 0.09 }, caso: { value: 0 }, arriba: { value: new T.Vector3() }, tinta: { value: new T.Vector3() } }
+const COMUN = `precision highp float; varying vec2 v; uniform sampler2D A,N,I,L,S; uniform vec2 r; uniform float g,franjas,salto,caso; uniform vec3 tinta,arriba;
 float h(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 float fbm(vec2 p){ return n(p)*.5+n(p*2.1+7.)*.3+n(p*4.3+3.)*.2; }
-float pieza(vec2 p){ return texture2D(I,p/r).r; }`
+float pieza(vec2 p){ return texture2D(I,p/r).r; }
+float hay(vec2 p){ return step(.5,pieza(p)); }`
+const TRAZOS = `
+float linea(vec2 p,float t,float dn,float dc){ float i0=pieza(p); vec4 n0=texture2D(N,p/r); vec3 c0=texture2D(A,p/r).rgb; float s=0.;
+ for(int k=0;k<14;k++){ float a=float(k)*.4488; vec2 q=p+vec2(cos(a),sin(a))*t; float i1=pieza(q); vec4 n1=texture2D(N,q/r);
+  if((i0<.5)!=(i1<.5)) s++; else if(i0>.5&&(abs(i0-i1)>.1||abs(n0.w-n1.w)>salto||dot(n0.xyz,n1.xyz)<dn||distance(c0,texture2D(A,q/r).rgb)>dc)) s++; }
+ return smoothstep(1.,4.5,s); }
+float rayas(vec2 p,float ang,float ancho,float lleno){ vec2 d=vec2(cos(ang),sin(ang)); float x=dot(p,d)+(fbm(p*.012)-.5)*ancho*1.6,y=dot(p,vec2(-d.y,d.x)),w=lleno*(.7+.6*n(vec2(y*.02,floor(x/ancho)*7.3))); return 1.-smoothstep(w-.09,w+.09,abs(fract(x/ancho)-.5)*2.); }`
 const paso = (cuerpo: string) => new T.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: COMUN + cuerpo })
 /** Empareja los colores de las caras vecinas sin borrar las franjas (filtro de Kuwahara). */
 const EMPAREJA = paso(`void main(){ vec2 p=v*r; float i0=pieza(p); if(i0<.5){ gl_FragColor=vec4(0); return; } vec3 mejor=texture2D(A,v).rgb; float menor=1e9;
@@ -259,13 +267,7 @@ const EMPAREJA = paso(`void main(){ vec2 p=v*r; float i0=pieza(p); if(i0<.5){ gl
   if(c>4.){ m/=c; s=abs(s/c-m*m); float x=(s.r+s.g+s.b)/sqrt(c); if(x<menor){ menor=x; mejor=m; } } }
  gl_FragColor=vec4(mejor,1.); }`)
 /** Una sola tinta: manchas llenas, bordes raspados y desgaste. caso: 1 arte guane, 2 pared de escalada, 3 corte del cañón. */
-const PIGMENTO = paso(`
-float linea(vec2 p,float t,float dn,float dc){ float i0=pieza(p); vec4 n0=texture2D(N,p/r); vec3 c0=texture2D(A,p/r).rgb; float s=0.;
- for(int k=0;k<14;k++){ float a=float(k)*.4488; vec2 q=p+vec2(cos(a),sin(a))*t; float i1=pieza(q); vec4 n1=texture2D(N,q/r);
-  if((i0<.5)!=(i1<.5)) s++; else if(i0>.5&&(abs(i0-i1)>.1||abs(n0.w-n1.w)>salto||dot(n0.xyz,n1.xyz)<dn||distance(c0,texture2D(A,q/r).rgb)>dc)) s++; }
- return smoothstep(1.,4.5,s); }
-float rayas(vec2 p,float ang,float ancho,float lleno){ vec2 d=vec2(cos(ang),sin(ang)); float x=dot(p,d)+(fbm(p*.012)-.5)*ancho*1.6,y=dot(p,vec2(-d.y,d.x)),w=lleno*(.7+.6*n(vec2(y*.02,floor(x/ancho)*7.3))); return 1.-smoothstep(w-.09,w+.09,abs(fract(x/ancho)-.5)*2.); }
-float hay(vec2 p){ return step(.5,pieza(p)); }
+const PIGMENTO = paso(TRAZOS + `
 void main(){ vec2 p=v*r,q=p+(vec2(fbm(p*.011),fbm(p*.011+50.))-.5)*15.*g+(vec2(n(p*.05),n(p*.05+9.))-.5)*5.*g; float d=hay(q),al; vec3 c=texture2D(A,q/r).rgb; float claro=dot(c,vec3(.3,.59,.11)),luz=texture2D(L,q/r).r;
  float raspado=max(linea(q,(1.8+fbm(p*.02)*1.8)*g,.1,9.),linea(q,1.5*g,.5,mix(9.,.24,franjas))), dentro=hay(q+vec2(7,0)*g)*hay(q-vec2(7,0)*g)*hay(q+vec2(0,7)*g)*hay(q-vec2(0,7)*g);
  al=d*(1.-raspado*dentro)*(1.-step(.66,claro)*step(.45,luz)*franjas*smoothstep(.2,.5,rayas(q,.4,11.*g,.62)));
@@ -273,6 +275,17 @@ void main(){ vec2 p=v*r,q=p+(vec2(fbm(p*.011),fbm(p*.011+50.))-.5)*15.*g+(vec2(n
  else if(caso>1.5){ if(pieza(q)<1.5) al=d*max(linea(q,3.*g,.35,9.),step(claro,.56)*rayas(q,1.57,15.*g,.42)*.9); }
  else if(caso>.5) al=d*max(smoothstep(.30,.36,c.r-c.g)*step(c.g,.36),linea(q,3.4*g,-.9,9.));
  al*=smoothstep(.17,.23,fbm(p*.05+11.)*.75+fbm(p*.16)*.25)*.95; gl_FragColor=vec4(tinta*(.92+.16*fbm(p*.03))*al,al); }`)
+
+/** Tinta y color: tres tonos planos, algo corridos del contorno, línea de grosor irregular y sombras de rayitas. */
+const TINTA = paso(TRAZOS + `
+void pon(inout vec4 o,vec3 c,float a){ a=clamp(a,0.,1.); float t=a+o.a*(1.-a); o=vec4(mix(o.rgb,c,a/max(1e-4,t)),t); }
+void main(){ vec2 p0=v*r,p=p0+(vec2(fbm(p0*.011),fbm(p0*.011+50.))-.5)*9.*g+(vec2(n(p0*.08),n(p0*.08+9.))-.5)*2.2*g,q=p+vec2(4.,-3.)*g; vec4 o=vec4(0); vec3 negro=vec3(.13,.055,.04);
+ float dentro=hay(p),luz=texture2D(L,p/r).r,l=texture2D(L,q/r).r+(n(p*.05)-.5)*.07; vec3 b=texture2D(A,q/r).rgb; b=clamp(mix(vec3(dot(b,vec3(.3,.59,.11))),b,1.22),0.,1.);
+ vec3 c=l<.40?mix(b,b*vec3(.66,.46,.44),.85):l>.86?mix(b,vec3(1.,.95,.82),.34):b*1.06;
+ pon(o,negro,step(.4,texture2D(S,p/r).r*(1.-dentro))*.26); pon(o,c,hay(q));
+ pon(o,negro,(1.-smoothstep(.16,.2,l))*dentro*rayas(p,.9,11.*g,.34)*.8);
+ float borde=linea(p,(2.1+2.6*fbm(p0*.013+20.)+(luz<.4?1.1:0.))*g,-.2,9.),fina=linea(p,1.5*g,.45,mix(9.,.3,franjas))*step(.34,n(p0*.02+5.));
+ pon(o,negro,max(borde,fina*.9)); gl_FragColor=vec4(o.rgb*o.a,o.a); }`)
 
 const lamina = (w: number, h: number) => new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, minFilter: T.NearestFilter, magFilter: T.NearestFilter })
 const papel = new T.Mesh(new T.PlaneGeometry(2, 2)), mesa = new T.Scene(), quieta = new T.Camera(); papel.frustumCulled = false; mesa.add(papel)
@@ -284,28 +297,32 @@ function recorta(o: HTMLCanvasElement) {
   for (let j = 0; j < o.height; j++) for (let i = 0; i < o.width; i++) if (d[(j * o.width + i) * 4 + 3] > 8) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j) }
   const r = document.createElement('canvas'); r.width = x1 - x0 + 1; r.height = y1 - y0 + 1; r.getContext('2d')!.drawImage(o, -x0, -y0); return r
 }
-/** Modela la figura y la pinta con una sola tinta, como sobre la roca. */
-function pintaRoca(f: Pieza, nombre: string) {
+const ROCA = new URLSearchParams(location.search).get('estilo') === 'roca'
+/** Modela la figura, la retrata en capas de datos y la dibuja en el estilo elegido. */
+function dibuja(f: Pieza, nombre: string) {
   const w = f.w * 2, h = f.h * 2, e = new T.Scene(), cam = new T.PerspectiveCamera(26, f.w / f.h, 0.1, 40), sol = new T.DirectionalLight('#fff', Math.PI)
   cam.position.set(...f.ojo); cam.lookAt(...f.mira); cam.updateMatrixWorld(); U.arriba.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse)
   // los dibujos guanes son parte de la roca: una sola pieza
   const m = new T.Mesh<G, T.Material>(une([...f.mate, ...(f.brillo ?? [])].map((g, i) => { const o = suaviza(adapta(g)); o.setAttribute('pieza', new T.BufferAttribute(new Float32Array(o.attributes.position.count).fill(nombre === 'guanes' ? 1 : i + 1), 1)); return o })), COLOR)
   m.castShadow = m.receiveShadow = true
   sol.position.set(-3.2, 5, 4.2); sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); Object.assign(sol.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2.4 }); sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.02; e.add(m, sol)
-  const [a, n, i, l, k] = Array.from({ length: 5 }, () => lamina(w, h))
+  const [a, n, i, l, s, k] = Array.from({ length: 6 }, () => lamina(w, h))
   for (const [t, q] of [[a, COLOR], [n, NORMAL], [i, PIEZA], [l, LUZ]] as const) { m.material = q; R.setRenderTarget(t); R.clear(); R.render(e, cam) }
-  U.A.value = a.texture; U.N.value = n.texture; U.I.value = i.texture; U.L.value = l.texture; U.r.value.set(w, h); U.g.value = 1
+  // la sombra que cae sobre la mesa, en su propia capa
+  R.setRenderTarget(s); R.clear()
+  if (f.suelo !== undefined) { const p = new T.Mesh(new T.PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new T.ShadowMaterial({ color: '#fff', opacity: 1 })); p.receiveShadow = true; p.position.y = f.suelo; m.material = new T.MeshBasicMaterial({ color: '#000', side: T.DoubleSide }); e.add(p); R.render(e, cam) }
+  U.S.value = s.texture; U.A.value = a.texture; U.N.value = n.texture; U.I.value = i.texture; U.L.value = l.texture; U.r.value.set(w, h); U.g.value = 1
   papel.material = EMPAREJA; R.setRenderTarget(k); R.render(mesa, quieta); R.setRenderTarget(null)
   U.A.value = k.texture; U.g.value = nombre === 'hormigas' ? 0.8 : f.suelo !== undefined ? 1 : 1.15; U.salto.value = nombre === 'ceiba' ? 0.5 : 0.09
   U.franjas.value = ['guanes', 'estratos', 'escalada', 'ceiba'].includes(nombre) ? 0 : 1; U.caso.value = ['', 'guanes', 'escalada', 'estratos'].indexOf(nombre) + (['guanes', 'escalada', 'estratos'].includes(nombre) ? 0 : 1)
   // sobre las capas oscuras la tinta es clara
   U.tinta.value.fromArray(['guanes', 'estratos'].includes(nombre) ? CLARO : ROJO)
-  R.setSize(w, h, false); papel.material = PIGMENTO; R.clear(); R.render(mesa, quieta)
+  R.setSize(w, h, false); papel.material = ROCA ? PIGMENTO : TINTA; R.clear(); R.render(mesa, quieta)
   const o = document.createElement('canvas'), x = o.getContext('2d')!; o.width = f.w; o.height = f.h; x.imageSmoothingQuality = 'high'; x.drawImage(R.domElement, 0, 0, f.w, f.h)
   // pocos niveles de transparencia: no se nota y la imagen pesa mucho menos
-  const d = x.getImageData(0, 0, f.w, f.h); for (let q = 3; q < d.data.length; q += 4) d.data[q] = Math.round(d.data[q] / 51) * 51
-  x.putImageData(d, 0, 0); for (const t of [a, n, i, l, k]) t.dispose()
-  return (f.suelo === undefined ? recorta(o) : o).toDataURL('image/webp', 0.72)
+  if (ROCA) { const d = x.getImageData(0, 0, f.w, f.h); for (let q = 3; q < d.data.length; q += 4) d.data[q] = Math.round(d.data[q] / 51) * 51; x.putImageData(d, 0, 0) }
+  for (const t of [a, n, i, l, s, k]) t.dispose()
+  return (f.suelo === undefined ? recorta(o) : o).toDataURL('image/webp', ROCA ? 0.72 : 0.7)
 }
-for (const [n, f] of Object.entries(FIGURAS)) { const g = document.createElement('figure'), a = document.createElement('a'), i = new Image(); i.src = a.href = pintaRoca(f(), n); a.download = `${n}.webp`; i.alt = n; if (['guanes', 'estratos'].includes(n)) i.style.background = '#6d2518'; a.append(i); g.append(n, a); document.body.append(g) }
+for (const [n, f] of Object.entries(FIGURAS)) { const g = document.createElement('figure'), a = document.createElement('a'), i = new Image(); i.src = a.href = dibuja(f(), n); a.download = `${n}.webp`; i.alt = n; if (ROCA && ['guanes', 'estratos'].includes(n)) i.style.background = '#6d2518'; a.append(i); g.append(n, a); document.body.append(g) }
 document.body.dataset.listo = 'si'
