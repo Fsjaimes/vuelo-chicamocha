@@ -5,6 +5,8 @@ import { V, mezcla, suave } from './util'
 export const sitio = (lat: number, lon: number) => ({ x: (lon + 73.025) * 1215.9, z: -(lat - 6.785) * 1216.6 })
 /** Ubicaciones de OpenStreetMap. */
 export const PUEBLO = sitio(6.7531, -72.9734)
+/** La casa del balcón, en un costado de la plaza. */
+export const CASA = { x: PUEBLO.x - 0.52, z: PUEBLO.z - 1.25 }
 export const PUENTE = sitio(6.8241, -73.00405)
 export const MESA = sitio(6.807, -73.0487), RIO = sitio(6.7888, -73.0221), PANACHI = sitio(6.7903, -73.0043)
 /** Distancia de cada carril del teleférico al eje de las torres. */

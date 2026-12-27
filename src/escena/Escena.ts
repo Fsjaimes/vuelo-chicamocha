@@ -9,6 +9,8 @@ import { creaVegetacion } from './vegetacion'
 import { creaHuellas } from './huellas'
 import { creaPueblo, creaPuente, creaTeleferico, creaVuelo as creaVoladores } from './construido'
 import { creaVuelo, horaEn } from './camara'
+import type { Desde } from '../contenido'
+import { creaMiradores } from './miradores'
 import { rutaCable } from './lugares'
 import { materialPiezas } from './piezas'
 import { ponHora } from './luz'
@@ -18,7 +20,7 @@ export type Vista = 'final' | 'curvas' | 'malla' | 'luz'
 const VISTAS: Record<Vista, number> = { final: 0, curvas: 1, malla: 2, luz: 3 }
 
 /** Estado que la interfaz escribe y la escena lee en cada cuadro. */
-export interface Mando { p: number; hora: number | null; vista: Vista; revelado: number; amanece: number; cabina: number; guino: number; cabeceo: number; zoom: number; raton: [number, number]; quieto: boolean }
+export interface Mando { p: number; hora: number | null; vista: Vista; revelado: number; amanece: number; /** avance de la vista en primera persona; 0 es apagada */ cabina: number; desde: Desde; giro: [number, number]; guino: number; cabeceo: number; zoom: number; raton: [number, number]; quieto: boolean }
 
 export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, movil: boolean) {
   const fino = !movil
@@ -30,14 +32,15 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
   const cielo = creaCielo(u), terreno = creaTerreno(r, u, vuelo.recorrido(), Array.from({ length: 80 }, (_, i) => cable.en(i / 79)), fino), agua = creaAgua(u, r), veg = creaVegetacion(r, piezas, fino)
   u.uHue.value = creaHuellas(r, veg.sombras, fino)
   const tele = creaTeleferico(r, cable, piezas), aire = creaVoladores(piezas, r)
-  escena.add(cielo, terreno.malla, agua, veg.grupo, creaPueblo(r, piezas), creaPuente(r, piezas), tele.grupo, aire.grupo)
+  const miradores = creaMiradores(r, cable, piezas)
+  escena.add(miradores.grupo, cielo, terreno.malla, agua, veg.grupo, creaPueblo(r, piezas), creaPuente(r, piezas), tele.grupo, aire.grupo)
   u.uRevC.value.set(vuelo.origen[0].x + 34, vuelo.origen[0].z)
 
   /* Sombras cercanas: solo árboles, casas y cabinas. Las del relieve ya vienen calculadas. */
   const SM = 2048, luzCam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120), negro = new T.MeshBasicMaterial({ colorWrite: false, side: T.DoubleSide })
   const mapa = new T.WebGLRenderTarget(SM, SM, { depthTexture: new T.DepthTexture(SM, SM, T.UnsignedIntType), generateMipmaps: false })
   luzCam.layers.set(1); u.uSM.value = mapa.depthTexture; u.uSMon.value = fino ? 1 : 0
-  const foco = V(), dir = V(), eje = V()
+  const foco = V(), dir = V()
   function sombras() {
     const alto = limita(cam.position.y - r.altura(cam.position.x, cam.position.z), 2, 16), m = mezcla(9, 30, (alto - 2) / 14)
     cam.getWorldDirection(dir); foco.copy(cam.position).addScaledVector(dir, m * 0.85); foco.y = r.altura(foco.x, foco.z)
@@ -79,7 +82,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
   // en el celular la barra del navegador aparece y desaparece: solo se rehace si el lienzo cambió de verdad
   mide(); addEventListener('resize', () => { if (lienzo.clientWidth !== ancho || lienzo.clientHeight !== alto) mide() })
 
-  const ojo = V(), mira = V(), oc = V(), mc = V(); let sx = 0, sy = 0, tubo = 0, hora = 7, tc = 0
+  const ojo = V(), mira = V(), oc = V(), mc = V(); const angulo = new T.Euler(0, 0, 0, 'YXZ'); let sx = 0, sy = 0, gx = 0, gy = 0, tubo = 0, hora = 7, tc = 0
   const estado = { hora: 7, altitud: 0, enCabina: 0 }
   function dibuja(t: number, dt: number) {
     const p = mando.p, q = mando.quieto ? 20 : t
@@ -87,24 +90,23 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     vuelo.en(p, ojo, mira)
     const libre = suave(4.85, 5, p)
     if (libre > 0) vuelo.gira(ojo, mira, mando.guino * libre, mando.cabeceo * libre, mezcla(1, mando.zoom, libre))
-    // viaje en cabina: el cable entero, de la Mesa a Panachi
+    // en primera persona: cabina, parapente, puente o balcón
     tubo += (Math.sign(mando.cabina) - tubo) * Math.min(1, dt * 2.6); if (mando.cabina > 0) tc = mando.cabina
-    if (tubo > 0.002) {
-      // sale ya despegada de la torre y frena antes de entrar a la estación
-      const s = suave(0, 1, limita(tc)), v = 0.03 + s * 0.89; oc.copy(cable.carril(v, -1)); mc.copy(cable.en(Math.min(1, v + 0.12))); mc.y -= 0.7 + 1.5 * (1 - s); oc.y -= 0.24
-      if (s > 0.8) { eje.copy(cable.panachi).add(V(12, -1, 5)); mc.lerp(eje, suave(0.8, 1, s)) }
-      oc.y = Math.max(oc.y, r.altura(oc.x, oc.z) + 0.9)
-      const e = suave(0, 1, tubo); ojo.lerp(oc, e); mira.lerp(mc, e)
-    }
+    let ladeo = 0
+    if (tubo > 0.002) { const e = suave(0, 1, tubo); ladeo = miradores.pose(mando.desde, tc, q, oc, mc) * e; ojo.lerp(oc, e); mira.lerp(mc, e) }
+    miradores.acompana(mando.desde === 'parapente' && tubo > 0.93, ojo, mira, -ladeo)
     const k = Math.min(1, dt * 2.6), giro = mezcla(0.06, 0.75, tubo); sx += (mando.raton[0] - sx) * k; sy += (mando.raton[1] - sy) * k
-    cam.position.copy(ojo); cam.lookAt(mira); cam.rotateY(-sx * giro); cam.rotateX(-sy * giro * 0.6)
+    cam.position.copy(ojo); cam.lookAt(mira)
+    const g = Math.min(1, dt * 12), e = suave(0, 1, tubo); gx += (mando.giro[0] - gx) * g; gy += (mando.giro[1] - gy) * g
+    angulo.setFromQuaternion(cam.quaternion); angulo.y += Math.atan2(Math.sin(gx), Math.cos(gx)) * e - sx * giro; angulo.x = limita(angulo.x + gy * e - sy * giro * 0.6, -1.45, 1.45); angulo.z = 0
+    cam.quaternion.setFromEuler(angulo); if (ladeo) cam.rotateZ(ladeo * Math.cos(gx))
     if (!mando.quieto) { cam.rotateZ(Math.sin(t * 0.31) * 0.0022); cam.position.y += Math.sin(t * 0.47) * 0.018 }
     const cor = suave(0.5, 1, p) * (1 - suave(4.4, 4.9, p)) * (1 - tubo)
     if (ancho > 760 && ancho > alto) cam.setViewOffset(ancho, alto, -ancho * 0.13 * cor, 0, ancho, alto); else cam.setViewOffset(ancho, alto, 0, alto * 0.17 * cor, ancho, alto)
 
     const meta = mando.hora ?? horaEn(p); hora = mando.hora === null ? meta : hora + (meta - hora) * Math.min(1, dt * 5)
     ponHora(u, hora); u.uT.value = q; u.uVista.value = VISTAS[mando.vista]; u.uRev.value = mando.revelado; u.uAmanece.value = mando.amanece
-    tele.mueve(q, tubo > 0.1 ? ojo : null) /* despeja el carril durante el viaje */; aire.mueve(q); cielo.position.copy(cam.position); cam.updateMatrixWorld()
+    tele.mueve(q, tubo > 0.1 ? ojo : null) /* despeja el carril durante el viaje */; aire.mueve(q, tubo > 0.1 ? ojo : null); cielo.position.copy(cam.position); cam.updateMatrixWorld()
     if (palabra) { const o = (1 - suave(0.1, 0.4, p)) * suave(0.35, 1, mando.amanece); palabra.material.opacity = o; palabra.visible = o > 0.01 }
     if (fino && mando.vista !== 'curvas' && mando.vista !== 'malla' && u.uSMon.value) sombras()
     veg.cuida(cam.position)
