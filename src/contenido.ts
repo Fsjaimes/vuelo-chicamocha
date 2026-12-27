@@ -1,19 +1,23 @@
 /** Lugares desde donde se puede mirar en primera persona. */
-export type Desde = 'cabina' | 'parapente' | 'puente' | 'balcon'
+export type Desde = 'cabina' | 'parapente' | 'mirador' | 'puente' | 'balcon'
 /** Cuánto se puede girar en cada uno, en radianes: hacia los lados, arriba y abajo. */
-export const GIRO: Record<Desde, [lados: number, arriba: number, abajo: number]> = { cabina: [1.9, 0.7, 0.8], parapente: [Infinity, 1.1, 1.1], puente: [Infinity, 1, 1], balcon: [1.25, 0.6, 0.7] }
+export const GIRO: Record<Desde, [lados: number, arriba: number, abajo: number]> = { cabina: [1.9, 0.7, 0.8], parapente: [Infinity, 1.1, 1.1], mirador: [Infinity, 1, 1], puente: [Infinity, 1, 1], balcon: [1.25, 0.6, 0.7] }
 
-export interface Parada { id: string; nombre: string; texto: string; dato: string; pie: string; mirador: Desde }
+export interface Parada { id: string; nombre: string; /** nombre corto para la barra de paradas */ corto?: string; texto: string; dato: string; pie: string; mirador: Desde }
 export const PARADAS: Parada[] = [
   { id: 'mesa', nombre: 'Mesa de los Santos', texto: 'Arriba se cultiva café a la sombra y se escala en roca. Y donde la meseta se corta de golpe, la gente se lanza a volar.', dato: '2.000 m', pie: 'de profundidad alcanza el cañón: unas seis torres Eiffel, una sobre otra', mirador: 'parapente' },
-  { id: 'panachi', nombre: 'Panachi', texto: 'Te subes en la Mesa, bajas hasta el río y trepas por la pared de enfrente. Cruzas el cañón completo sin dar un solo paso.', dato: '6,3 km', pie: 'de cable hasta el Parque Nacional del Chicamocha, a 54 km de Bucaramanga', mirador: 'cabina' },
+  { id: 'teleferico', nombre: 'Teleférico', texto: 'Te subes en la Mesa, bajas hasta el río y trepas por la pared de enfrente. Cruzas el cañón completo sin dar un solo paso.', dato: '6,3 km', pie: 'de cable entre la Mesa de los Santos, el río y el parque', mirador: 'cabina' },
+  { id: 'parque', nombre: 'Parque Nacional del Chicamocha', corto: 'Parque Nacional', texto: 'Una hoja de tabaco gigante se levanta sobre el abismo, cargada de figuras de bronce. Es el Monumento a la Santandereanidad, en honor a los comuneros de 1781.', dato: '264 ha', pie: 'de miradores, museo, cable vuelo y acuaparque, a 54 km de Bucaramanga', mirador: 'mirador' },
   { id: 'pescadero', nombre: 'Pescadero', texto: 'Aquí el cañón se mira desde abajo. El aire se calienta, las paredes se cierran y las ceibas barrigonas se asoman al río.', dato: '32 °C', pie: 'puede marcar el termómetro en el cañón. En las horas frescas baja hasta 11', mirador: 'puente' },
   { id: 'cepita', nombre: 'Cepitá', texto: 'Calles de piedra, casas de tapia pisada y montaña por todos lados. Cuando el sol se esconde detrás del filo, se prenden las primeras luces.', dato: '2.000', pie: 'habitantes, más o menos, en uno de los pueblos más tranquilos de Santander', mirador: 'balcon' },
 ]
+/** Número de la última parada, donde se explora libre. */
+export const EXPLORAR = PARADAS.length + 1
 /** Botones de cada vista en primera persona. */
 export const MIRADORES: Record<Desde, { entra: string; sale: string; pista?: string }> = {
   parapente: { entra: 'Volar en parapente', sale: 'Terminar el vuelo', pista: 'Arrastra para mirar alrededor. Arriba está tu vela' },
   cabina: { entra: 'Subir a la cabina', sale: 'Bajar de la cabina' },
+  mirador: { entra: 'Subir al mirador 360°', sale: 'Bajar del mirador', pista: 'Arrastra para dar la vuelta completa' },
   puente: { entra: 'Pararse en el puente', sale: 'Salir del puente' },
   balcon: { entra: 'Asomarse al balcón', sale: 'Salir del balcón' },
 }
@@ -30,10 +34,11 @@ export const CAPAS: Capa[] = [
 ]
 /** Planes para el viaje. parada: a cuál del vuelo lleva el botón. */
 export const PLANES = [
+  { imagen: 'parque', parada: 3, boton: 'Ver el parque en 3D', titulo: 'Pasar el día en el Parque Nacional del Chicamocha', texto: 'Le dicen Panachi y es la gran parada del cañón. Sube en chiva al mirador 360°, conoce el Museo Guane, lánzate por el cable vuelo o refréscate en el acuaparque.' },
   { imagen: 'parapente', parada: 1, boton: 'Ver la Mesa en 3D', titulo: 'Volar en parapente', texto: 'Un vuelo con instructor dura unos 20 minutos, si el clima ayuda. Se ven la Mesa, Cepitá, Aratoca y Jordán.' },
-  { imagen: 'teleferico', parada: 2, boton: 'Ver Panachi en 3D', titulo: 'Cruzar en teleférico', texto: 'Tres estaciones: la Mesa, el río y el parque. En Panachi también están el Museo Guane y el monumento a la Santandereanidad.' },
-  { imagen: 'rio', parada: 3, boton: 'Ver el río en 3D', titulo: 'Caminar hasta el río', texto: 'Un camino real une Los Santos con Jordán, al fondo del cañón, en unas dos horas. Sal temprano y lleva agua, que el calor aprieta.' },
-  { imagen: 'cepita', parada: 4, boton: 'Ver Cepitá en 3D', titulo: 'Quedarse en Cepitá', texto: 'Queda a unos 66 km de Bucaramanga, casi dos horas en carro. Se va a caminar entre ceibas y a no hacer nada.' },
+  { imagen: 'teleferico', parada: 2, boton: 'Ver el teleférico en 3D', titulo: 'Cruzar en teleférico', texto: 'Sale de la Mesa, para junto al río y termina en el parque. Son tres estaciones y el cañón entero bajo tus pies.' },
+  { imagen: 'rio', parada: 4, boton: 'Ver el río en 3D', titulo: 'Caminar hasta el río', texto: 'Un camino real une Los Santos con Jordán, al fondo del cañón, en unas dos horas. Sal temprano y lleva agua, que el calor aprieta.' },
+  { imagen: 'cepita', parada: 5, boton: 'Ver Cepitá en 3D', titulo: 'Quedarse en Cepitá', texto: 'Queda a unos 66 km de Bucaramanga, casi dos horas en carro. Se va a caminar entre ceibas y a no hacer nada.' },
 ]
 export const SABORES = [
   ['Mute', 'Sopa espesa de maíz pelado, carnes, callo y granos. En Bucaramanga no falta.'],
@@ -51,6 +56,8 @@ export const FUENTES: [tema: string, medio: string, url: string][] = [
   ['Guanes, clima y Cepitá', 'Radio Nacional de Colombia, 2019', 'https://www.radionacional.co/cultura/recorrimos-las-raices-del-canon-del-chicamocha'],
   ['Hormigas culonas', 'Agronegocios, 2026', 'https://www.agronegocios.co/agricultura/santander-abre-la-temporada-de-hormigas-culonas-un-negocio-que-revive-cada-ano-4374723'],
   ['Escalada', 'Mountain Project', 'https://www.mountainproject.com/area/106555548/la-mojarra-canon-del-chicamocha'],
+  ['Parque', 'Wikipedia', 'https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha'],
+  ['Monumento a la Santandereanidad', 'Santander Travel', 'https://www.santander.travel/planes-13-m/20-monumento-a-la-santandereanidad.htm'],
   ['Parque y teleférico', 'Colombia Travel', 'https://colombia.travel/es/socorro/conoce-el-parque-nacional-del-chicamocha'],
   ['Parapente, café y caminatas', 'Colombia Travel', 'https://colombia.travel/es/los-santos'],
   ['Camino real', 'Civitatis', 'https://www.civitatis.com/es/barichara/camino-real-chicamocha-teleferico-panachi/'],

@@ -3,13 +3,14 @@ import { computed } from 'vue'
 import { PARADAS } from '../contenido'
 const e = defineProps<{ datos: { vuelo: number; suelo: number }[]; p: number; nodo: number }>()
 defineEmits<{ ir: [i: number] }>()
+const U = PARADAS.length // última parada con nombre
 const N = computed(() => e.datos.length - 1)
 const y = (v: number) => 58 - v * 2.35
 const traza = (k: 'vuelo' | 'suelo') => e.datos.map((d, i) => `${i ? 'L' : 'M'}${(i / N.value * 1000).toFixed(1)} ${y(d[k]).toFixed(1)}`).join('')
 const suelo = computed(() => `${traza('suelo')}L1000 60L0 60Z`), vuelo = computed(() => traza('vuelo'))
-const x = computed(() => Math.min(1, e.p / 4) * 100)
-const alto = computed(() => { const f = Math.min(1, e.p / 4) * N.value, i = Math.min(N.value - 1, Math.floor(f)), a = e.datos[i].vuelo; return y(a + (e.datos[i + 1].vuelo - a) * (f - i)) })
-const nombres = ['Inicio', ...PARADAS.map(s => s.nombre)]
+const x = computed(() => Math.min(1, e.p / U) * 100)
+const alto = computed(() => { const f = Math.min(1, e.p / U) * N.value, i = Math.min(N.value - 1, Math.floor(f)), a = e.datos[i].vuelo; return y(a + (e.datos[i + 1].vuelo - a) * (f - i)) })
+const nombres = ['Inicio', ...PARADAS.map(s => s.corto ?? s.nombre)]
 </script>
 <template>
   <nav class="perfil" aria-label="Paradas del vuelo">
@@ -17,7 +18,7 @@ const nombres = ['Inicio', ...PARADAS.map(s => s.nombre)]
       <path :d="suelo" fill="#fff6ea2b" /><path :d="vuelo" class="ruta" /><path :d="vuelo" class="ruta hecha" :style="{ clipPath: `inset(-20px ${100 - x}% -20px 0)` }" />
     </svg>
     <span class="punto" :style="{ left: `${x}%`, top: `${alto}px` }" />
-    <button v-for="(n, i) in nombres" :id="`ir-${i}`" :key="n" type="button" :aria-current="nodo === i || undefined" :style="{ left: `${i * 25}%` }" @click="$emit('ir', i)"><span>{{ n }}</span></button>
+    <button v-for="(n, i) in nombres" :id="`ir-${i}`" :key="n" type="button" :aria-current="nodo === i || undefined" :style="{ left: `${i * 100 / U}%` }" @click="$emit('ir', i)"><span>{{ n }}</span></button>
   </nav>
 </template>
 <style scoped>

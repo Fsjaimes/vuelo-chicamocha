@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { TRAMOS, useVuelo } from './useVuelo'
-import { MIRADORES, PARADAS } from './contenido'
+import { EXPLORAR, MIRADORES, PARADAS } from './contenido'
 import Cargador from './componentes/Cargador.vue'
 import Perfil from './componentes/Perfil.vue'
 import Explorar from './componentes/Explorar.vue'
@@ -10,7 +10,7 @@ import Santander from './componentes/Santander.vue'
 const lienzo = ref<HTMLCanvasElement | null>(null), pista = ref<HTMLElement | null>(null)
 const v = useVuelo(lienzo, pista), { ui, nodo, perfil } = v
 const activa = (i: number) => ui.abierto && !ui.desde && Math.abs(ui.p - i) < 0.2
-const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55) / 0.35)) * (1 - Math.max(0, Math.min(1, (ui.p - 4.3) / 0.4))) * (Math.abs(ui.p - nodo.value) < 0.3 ? 1 : 0.4))
+const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55) / 0.35)) * (1 - Math.max(0, Math.min(1, (ui.p - EXPLORAR + 0.7) / 0.4))) * (Math.abs(ui.p - nodo.value) < 0.3 ? 1 : 0.4))
 </script>
 
 <template>
@@ -31,11 +31,11 @@ const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55)
   <main>
     <div ref="pista" class="pista" :style="{ height: `${TRAMOS * 170 + 100}vh` }">
       <div class="cuadro">
-        <Perfil v-if="perfil.length" :class="{ ver: ui.abierto && !ui.desde && ui.p < 4.6 }" :datos="perfil" :p="ui.p" :nodo="nodo" @ir="v.irA" />
+        <Perfil v-if="perfil.length" :class="{ ver: ui.abierto && !ui.desde && ui.p < EXPLORAR - 0.4 }" :datos="perfil" :p="ui.p" :nodo="nodo" @ir="v.irA" />
         <section class="inicio" :class="{ activa: activa(0) }">
           <h1 :class="{ oculto: ui.palabra }">Chicamocha</h1>
           <p class="sube">{{ ui.error || 'Un día entero volando sobre el gran cañón de Santander, del borde de la Mesa hasta el río.' }}</p>
-          <p class="sube acciones"><button id="empezar" type="button" class="boton" @click="v.irA(1)">Empezar el vuelo</button><button id="saltar" type="button" class="enlace" @click="v.irA(5)">Explorar por mi cuenta</button></p>
+          <p class="sube acciones"><button id="empezar" type="button" class="boton" @click="v.irA(1)">Empezar el vuelo</button><button id="saltar" type="button" class="enlace" @click="v.irA(EXPLORAR)">Explorar por mi cuenta</button></p>
         </section>
 
         <section v-for="(s, i) in PARADAS" :key="s.id" class="parada" :class="{ activa: activa(i + 1) }">
@@ -45,7 +45,7 @@ const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55)
           <p v-if="!ui.error" class="sube"><button :id="s.mirador" type="button" class="boton" @click="v.subeA(s.mirador)">{{ MIRADORES[s.mirador].entra }}</button></p>
         </section>
 
-        <Explorar v-if="!ui.error" :activa="activa(5)" :vista="ui.vista" :hora="ui.hora" :reloj="ui.reloj" :arrastre="v.arrastre" @vista="v.ponVista" @hora="v.ponHora" @acerca="v.acerca" />
+        <Explorar v-if="!ui.error" :activa="activa(EXPLORAR)" :vista="ui.vista" :hora="ui.hora" :reloj="ui.reloj" :arrastre="v.arrastre" @vista="v.ponVista" @hora="v.ponHora" @acerca="v.acerca" />
       </div>
     </div>
     <Santander @ir="v.irA" />

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Relieve } from './relieve'
 import { PUEBLO } from './lugares'
+import { EXPLORAR } from '../contenido'
 import { V, limita, mezcla } from './util'
 
 const P = PUEBLO
@@ -11,7 +12,9 @@ export const PUNTOS: [T.Vector3, T.Vector3][] = [
   [V(-26, 18.6, 3), V(-21, 11.5, -34)], // el borde de la Mesa de los Santos
   [V(6, 18.5, 9), V(-8, 8, -20)],
   [V(33, 16.4, 1.5), V(5, 7.2, -10.5)], // el teleférico desde el lado de Panachi
-  [V(15, 9, -22), V(21, 2.5, -44)],
+  [V(34, 15, -7.5), V(16, 9, -8)],
+  [V(28.9, 12.7, -15), V(26.35, 10.75, -9.2)], // Parque Nacional del Chicamocha
+  [V(18, 9, -23), V(21, 2.5, -44)],
   [V(29.6, 1.15, -44.6), V(23.5, 1.35, -48.3)], // Pescadero, a ras del río
   [V(45, 11, -22), V(P.x - 6, 3, P.z - 14)],
   [V(P.x - 6.2, 3.6, P.z - 6.4), V(P.x + 0.4, 1.3, P.z)], // Cepitá
@@ -19,7 +22,7 @@ export const PUNTOS: [T.Vector3, T.Vector3][] = [
   [V(18, 30, 36), V(2, 5, -8)], // explorar
 ]
 /** Hora del día en cada parada. */
-export const HORAS = [6.7, 8.3, 11.4, 15.4, 17.72, 15.9]
+export const HORAS = [6.7, 8.3, 11.4, 13.6, 15.4, 17.72, 15.9]
 export const horaEn = (p: number) => { const i = Math.min(HORAS.length - 2, Math.floor(p)); return HORAS[i] + (HORAS[i + 1] - HORAS[i]) * (p - i) }
 
 export function creaVuelo(r: Relieve) {
@@ -44,7 +47,7 @@ export function creaVuelo(r: Relieve) {
     recorrido(k = 100) { return Array.from({ length: k + 1 }, (_, i) => a.getPoint(i / k * 0.9)) },
     perfil(k = 120) {
       const o = V(), m = V()
-      return Array.from({ length: k + 1 }, (_, i) => { this.en(i / k * 4, o, m); return { vuelo: o.y, suelo: r.altura(o.x, o.z) } })
+      return Array.from({ length: k + 1 }, (_, i) => { this.en(i / k * (EXPLORAR - 1), o, m); return { vuelo: o.y, suelo: r.altura(o.x, o.z) } })
     },
   }
 }

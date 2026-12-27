@@ -9,7 +9,8 @@ import { creaVegetacion } from './vegetacion'
 import { creaHuellas } from './huellas'
 import { creaPueblo, creaPuente, creaTeleferico, creaVuelo as creaVoladores } from './construido'
 import { creaVuelo, horaEn } from './camara'
-import type { Desde } from '../contenido'
+import { EXPLORAR, type Desde } from '../contenido'
+import { creaParque } from './parque'
 import { creaMiradores } from './miradores'
 import { rutaCable } from './lugares'
 import { materialPiezas } from './piezas'
@@ -33,7 +34,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
   u.uHue.value = creaHuellas(r, veg.sombras, fino)
   const tele = creaTeleferico(r, cable, piezas), aire = creaVoladores(piezas, r)
   const miradores = creaMiradores(r, cable, piezas)
-  escena.add(miradores.grupo, cielo, terreno.malla, agua, veg.grupo, creaPueblo(r, piezas), creaPuente(r, piezas), tele.grupo, aire.grupo)
+  escena.add(miradores.grupo, cielo, terreno.malla, agua, veg.grupo, creaPueblo(r, piezas), creaPuente(r, piezas), creaParque(r, piezas), tele.grupo, aire.grupo)
   u.uRevC.value.set(vuelo.origen[0].x + 34, vuelo.origen[0].z)
 
   /* Sombras cercanas: solo árboles, casas y cabinas. Las del relieve ya vienen calculadas. */
@@ -88,7 +89,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     const p = mando.p, q = mando.quieto ? 20 : t
     R.info.reset()
     vuelo.en(p, ojo, mira)
-    const libre = suave(4.85, 5, p)
+    const libre = suave(EXPLORAR - 0.15, EXPLORAR, p)
     if (libre > 0) vuelo.gira(ojo, mira, mando.guino * libre, mando.cabeceo * libre, mezcla(1, mando.zoom, libre))
     // en primera persona: cabina, parapente, puente o balcón
     tubo += (Math.sign(mando.cabina) - tubo) * Math.min(1, dt * 2.6); if (mando.cabina > 0) tc = mando.cabina
@@ -101,7 +102,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     angulo.setFromQuaternion(cam.quaternion); angulo.y += Math.atan2(Math.sin(gx), Math.cos(gx)) * e - sx * giro; angulo.x = limita(angulo.x + gy * e - sy * giro * 0.6, -1.45, 1.45); angulo.z = 0
     cam.quaternion.setFromEuler(angulo); if (ladeo) cam.rotateZ(ladeo * Math.cos(gx))
     if (!mando.quieto) { cam.rotateZ(Math.sin(t * 0.31) * 0.0022); cam.position.y += Math.sin(t * 0.47) * 0.018 }
-    const cor = suave(0.5, 1, p) * (1 - suave(4.4, 4.9, p)) * (1 - tubo)
+    const cor = suave(0.5, 1, p) * (1 - suave(EXPLORAR - 0.6, EXPLORAR - 0.1, p)) * (1 - tubo)
     if (ancho > 760 && ancho > alto) cam.setViewOffset(ancho, alto, -ancho * 0.13 * cor, 0, ancho, alto); else cam.setViewOffset(ancho, alto, 0, alto * 0.17 * cor, ancho, alto)
 
     const meta = mando.hora ?? horaEn(p); hora = mando.hora === null ? meta : hora + (meta - hora) * Math.min(1, dt * 5)

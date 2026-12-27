@@ -13,7 +13,7 @@ function techo(w: number, y: number, h: number, d: number, tono = '#a4512f') {
     poligono([...q([-a, y, -b], [a, y, -b], [a, y + h, 0], [-a, y + h, 0]), ...q([-a, y, b], [-a, y + h, 0], [a, y + h, 0], [a, y, b])], tono, TEJA),
     poligono([...q([-a, y - i, -b], [-a, y + h - i, 0], [a, y + h - i, 0], [a, y - i, -b]), ...q([-a, y - i, b], [a, y - i, b], [a, y + h - i, 0], [-a, y + h - i, 0])], '#6a4230', MATE)])
 }
-function casa(w: number, h: number, d: number, tono: string, puerta: string) {
+export function casa(w: number, h: number, d: number, tono: string, puerta: string) {
   const l = [caja(0, h / 2 - 0.05, 0, w, h + 0.1, d, tono), caja(0, 0.03, 0, w + 0.012, 0.1, d + 0.012, puerta), techo(w * 1.12, h - 0.015, d * 0.36, d * 1.24)]
   l.push(poligono([[-w / 2, h, -d / 2], [-w / 2, h, d / 2], [-w / 2, h + d * 0.3, 0], [w / 2, h, d / 2], [w / 2, h, -d / 2], [w / 2, h + d * 0.3, 0]], tono, MATE))
   for (const s of [-1, 1]) { const z = s * d / 2; l.push(caja(0, h * 0.34, z, w * 0.13, h * 0.68, 0.014, puerta)); for (const x of [-0.31, 0.31]) l.push(caja(x * w, h * 0.55, z, w * 0.18, h * 0.42, 0.012, puerta), caja(x * w, h * 0.55, z + s * 0.004, w * 0.12, h * 0.32, 0.012, '#3a2c24', VENTANA)); l.push(caja(s * w / 2, h * 0.55, 0, 0.012, h * 0.34, d * 0.2, '#3a2c24', VENTANA)) }
@@ -93,6 +93,10 @@ export function creaTeleferico(r: Relieve, cable: Cable, m: T.Material) {
       // zócalo de piedra, sala con ventanal y andén cubierto a la altura del cable
       t.push(caja(p.x, y0 + 0.35, z, 1.56, 0.7, 1.06, '#8d7a66'), caja(p.x, (y0 + y1) / 2, z, 1.5, y1 - y0, 1, '#efe4d0'))
       t.push(caja(p.x, y1 - 0.34, cara, 1.2, 0.36, 0.02, '#31404a', VIDRIO)); for (let k = -2; k <= 2; k++) t.push(caja(p.x + k * 0.3, y1 - 0.34, cara - s * 0.012, 0.025, 0.4, 0.02, '#6c3a24'))
+      // zócalo rojo y ventanas en los otros tres lados
+      t.push(caja(p.x, y1 - 0.62, z, 1.53, 0.1, 1.03, '#b5472a'))
+      for (const k of [-0.5, 0, 0.5]) t.push(caja(p.x + k, y1 - 0.3, z + s * 0.5, 0.3, 0.26, 0.03, '#6c3a24'), caja(p.x + k, y1 - 0.3, z + s * 0.508, 0.24, 0.2, 0.03, '#3a2c24', VENTANA))
+      for (const a of [-1, 1]) for (const k of [-0.25, 0.25]) t.push(caja(p.x + a * 0.75, y1 - 0.3, z + k, 0.03, 0.26, 0.3, '#6c3a24'), caja(p.x + a * 0.758, y1 - 0.3, z + k, 0.03, 0.2, 0.24, '#3a2c24', VENTANA))
       t.push(caja(p.x, y1, cara - s * 0.1, 1.7, 0.06, 1.35, '#a08c74'), caja(p.x, p.y + 0.32, cara + s * 0.1, 1.8, 0.07, 1.5, '#a4512f', TEJA))
       for (const a of [-1, 1]) for (const b of [-0.3, 0.75]) t.push(caja(p.x + a * 0.78, (y1 + p.y + 0.3) / 2, cara + s * b, 0.06, p.y + 0.3 - y1, 0.06, '#6c3a24')) }
     todas.push(une(t).rotateY(giro).translate(sitioT.x, 0, sitioT.z))

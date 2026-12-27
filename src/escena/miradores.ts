@@ -4,6 +4,7 @@ import type { Desde } from '../contenido'
 import { CASA, PUEBLO, type Cable } from './lugares'
 import { FAROL, TEJA, VENTANA, barra, caja, follaje, pinta, une } from './piezas'
 import { parapente, posePuente } from './construido'
+import { poseMirador } from './parque'
 import { V, limita, mezcla, suave } from './util'
 
 /** Casa de dos pisos en la plaza de Cepitá; el balcón mira a la iglesia. */
@@ -43,7 +44,7 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material) {
   // tu propia vela: se ve al mirar hacia arriba; abajo, las piernas
   const vela = new T.Mesh(parapente(['#f0b23c', '#d8402a', '#f4ead8'], true), m); vela.scale.setScalar(0.36); vela.visible = false; vela.frustumCulled = false; grupo.add(vela)
   const casa = new T.Mesh(casaBalcon(), m); casa.position.set(CASA.x, r.altura(CASA.x, CASA.z), CASA.z); casa.layers.enable(1); grupo.add(casa)
-  const pu = posePuente(r), agua = r.cauce(pu.x, pu.z)
+  const pu = posePuente(r), agua = r.cauce(pu.x, pu.z), alto = poseMirador(r)
 
   /** Coloca ojo y mirada; devuelve la inclinación del cuerpo. */
   function pose(desde: Desde, t: number, s: number, ojo: T.Vector3, mira: T.Vector3) {
@@ -60,6 +61,7 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material) {
       ojo.set(pu.x + Math.cos(pu.giro) * lado * 0.045, pu.y + 0.155, pu.z - Math.sin(pu.giro) * lado * 0.045)
       mira.set(ojo.x - agua.tx * 5, ojo.y + 0.1, ojo.z - agua.tz * 5); return 0
     }
+    if (desde === 'mirador') { ojo.set(alto.x - 0.06, alto.y + 0.19, alto.z + 0.12); mira.set(ojo.x - 1.8, ojo.y - 0.4, ojo.z + 4.6); return 0 }
     if (desde === 'balcon') { ojo.set(CASA.x + 0.02, casa.position.y + 0.425, CASA.z + 0.045); mira.set(PUEBLO.x + 0.05, ojo.y + 0.16, PUEBLO.z + 0.9); return 0 }
     const e = mezcla(t, suave(0, 1, t), 0.35); vuela(e, ojo); vuela(Math.min(1, e + 0.03), mira); vuela(Math.max(0, Math.min(1, e + 0.03) - 0.06), q)
     if (e > 0.97) { curva.getTangentAt(1, eje); mira.addScaledVector(eje, (e - 0.97) * 100) }

@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Relieve } from './relieve'
 import { PUEBLO, PUENTE } from './lugares'
 import { PUNTOS } from './camara'
+import { enParque } from './parque'
 import { MATE, barra, copias, follaje, pinta, une, type Copia } from './piezas'
 import { TAU, V, azar } from './util'
 
@@ -50,7 +51,7 @@ export function creaVegetacion(r: Relieve, m: T.Material, fino: boolean) {
   const rutas = [...r.via, ...r.tierra], ce = 1.5, vias = new Set<string>()
   for (const p of rutas) for (const [x, z] of p) vias.add(`${Math.round(x / ce * 3)},${Math.round(z / ce * 3)}`)
   const enVia = (x: number, z: number) => { const a = Math.round(x / ce * 3), b = Math.round(z / ce * 3); return vias.has(`${a},${b}`) }
-  const vista = PUNTOS[6][0]
+  const vista = PUNTOS[8][0] // Pescadero
   let tri = 0
   const menudas: { malla: T.Object3D; x: number; z: number }[] = []
   especies.forEach((e, k) => e.g.forEach((g, gi) => {
@@ -64,6 +65,7 @@ export function creaVegetacion(r: Relieve, m: T.Material, fino: boolean) {
       if (Math.hypot(x - vista.x, z - vista.z) < 1.4) continue // la cámara pasa por aquí
       const s = e.s[0] + (e.s[1] - e.s[0]) * Math.pow(rnd(), 1.6), alto = y > 13 ? 0.8 : 1
       const t = new T.Color().setHSL(0.09 + rnd() * 0.05, 0.12, 0.78 + rnd() * 0.22)
+      if (enParque(x, z)) { puestos++; continue }
       franjas[((z / r.fondo + 0.5) * 9 | 0) * FX + ((x / r.ancho + 0.5) * FX | 0)].push({ p: [x, y - 0.02, z], s: [s * alto, s * alto * (0.85 + rnd() * 0.35), s * alto], r: rnd() * TAU, c: t })
       sombras.push({ x, z, s: s * [1, 0.35, 0.95, 0.75, 0.9][k] }); puestos++
     }

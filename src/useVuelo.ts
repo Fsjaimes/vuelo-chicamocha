@@ -3,11 +3,11 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import type { Mando, Vista } from './escena/Escena'
-import { GIRO, type Desde } from './contenido'
+import { EXPLORAR, GIRO, type Desde } from './contenido'
 import { creaSonido } from './sonido'
 
 gsap.registerPlugin(ScrollTrigger)
-export const TRAMOS = 5 // inicio + cuatro paradas + explorar
+export const TRAMOS = EXPLORAR
 
 /** Une el scroll, la interfaz y la escena. Los componentes solo leen y escriben este estado. */
 export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLElement | null>) {
@@ -102,8 +102,8 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
       const fuera = scrollY > (pista.value?.offsetHeight ?? 0) - 4 // el pie tapa la escena
       ui.fuera = scrollY > (pista.value?.offsetHeight ?? 0) - 80
       if (e && (!fuera || unico)) { e.dibuja(ahora / 1000, dt); if (!unico) e.cuida(dt) }
-      if (mando.p < 4.6 && mando.hora !== null) mando.hora = null
-      if (mando.p < 4.6 && ui.vista !== 'final') ponVista('final')
+      if (mando.p < EXPLORAR - 0.4 && mando.hora !== null) mando.hora = null
+      if (mando.p < EXPLORAR - 0.4 && ui.vista !== 'final') ponVista('final')
       ui.p = mando.p; nodo.value = Math.round(mando.p)
       if (e && (ahora - reloj > 90 || unico)) {
         reloj = ahora; const h = e.estado.hora, m = Math.floor(h % 1 * 12) * 5

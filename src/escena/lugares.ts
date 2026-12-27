@@ -9,6 +9,8 @@ export const PUEBLO = sitio(6.7531, -72.9734)
 export const CASA = { x: PUEBLO.x - 0.52, z: PUEBLO.z - 1.25 }
 export const PUENTE = sitio(6.8241, -73.00405)
 export const MESA = sitio(6.807, -73.0487), RIO = sitio(6.7888, -73.0221), PANACHI = sitio(6.7903, -73.0043)
+/** Mirador 360 del Parque Nacional del Chicamocha. */
+export const MIRADOR = sitio(6.7951967, -73.0042876)
 /** Distancia de cada carril del teleférico al eje de las torres. */
 export const CARRIL = 0.27
 

@@ -4,10 +4,11 @@ import { CAPAS, FUENTES, PLANES, SABORES } from '../contenido'
 import parapente from '../imagenes/parapente.jpg'
 import teleferico from '../imagenes/teleferico.jpg'
 import rio from '../imagenes/rio.jpg'
+import parque from '../imagenes/parque.jpg'
 import cepita from '../imagenes/cepita.jpg'
 
 defineEmits<{ ir: [parada: number] }>()
-const imagenes: Record<string, string> = { parapente, teleferico, rio, cepita }
+const imagenes: Record<string, string> = { parque, parapente, teleferico, rio, cepita }
 /** Filo de cada capa: una línea quebrada distinta, como los estratos de la pared. */
 const filo = (n: number) => { let d = 'M0 60'; for (let i = 0; i <= 24; i++) d += `L${i * 60} ${(26 + 13 * Math.sin(i * 0.9 + n * 2.1) + 9 * Math.sin(i * 2.3 + n * 5)).toFixed(1)}`; return d + 'V60Z' }
 /** Trazo del sismógrafo: casi quieto, con dos sacudidas. */
@@ -42,8 +43,8 @@ onBeforeUnmount(() => ojo?.disconnect())
       <ul>
         <li v-for="p in PLANES" :key="p.imagen">
           <img :src="imagenes[p.imagen]" alt="" width="900" height="600" loading="lazy" decoding="async">
-          <h3>{{ p.titulo }}</h3><p>{{ p.texto }}</p>
-          <button type="button" class="enlace" @click="$emit('ir', p.parada)">{{ p.boton }}</button>
+          <div><h3>{{ p.titulo }}</h3><p>{{ p.texto }}</p>
+          <button type="button" class="enlace" @click="$emit('ir', p.parada)">{{ p.boton }}</button></div>
         </li>
       </ul>
     </section>
@@ -87,6 +88,8 @@ h3{margin:0;font:400 22px/1.2 var(--titulo)}ul{list-style:none;margin:0;padding:
 .planes ul{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,64px) 32px}
 .planes img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:18px}.planes h3{font-size:26px;margin-bottom:6px}.planes li p{max-width:52ch}
 .planes .enlace{padding:0}.planes .enlace:hover{color:#a63f22}
+/* el parque abre la lista, a todo el ancho */
+.planes li:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;align-items:center}.planes li:first-child img{margin:0}.planes li:first-child h3{font-size:clamp(26px,3.2vw,42px);line-height:1.1;margin-bottom:14px}.planes li:first-child p{font-size:18px}
 .mesa-puesta{padding-block:clamp(56px,7vw,96px);background:#a63f22;color:var(--tinta)}
 dl{margin:clamp(28px,4vw,48px) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px}dt{font:400 21px/1.2 var(--titulo);margin-bottom:8px}dd{margin:0}
 .aviso{max-width:70ch;font-size:18px}
@@ -96,6 +99,6 @@ summary{min-height:44px;display:list-item;padding-block:9px;font-weight:700;curs
 .nota{font-size:14px;margin-top:12px;color:#e6d6c4}
 .santander :focus-visible{outline-color:currentColor}
 @media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.abre,.planes ul{grid-template-columns:minmax(0,1fr)}details ul{columns:1}.abre p{font-size:18px}}
+@media(max-width:760px){.planes li:first-child img{margin-bottom:18px}.abre,.planes ul,.planes li:first-child{grid-template-columns:minmax(0,1fr)}details ul{columns:1}.abre p{font-size:18px}}
 @media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}}
 </style>
