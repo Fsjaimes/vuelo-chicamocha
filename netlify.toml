@@ -1,0 +1,8 @@
+# Netlify lee este archivo cuando compila desde un repositorio.
+# Si subes la carpeta dist a mano, no hace falta.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
