@@ -58,15 +58,15 @@ h3{margin:0;font:400 22px/1.2 var(--titulo)}ul{list-style:none;margin:0;padding:
 .abre h2{font-size:clamp(36px,5.4vw,72px);text-wrap:balance}.abre p{font-size:20px;line-height:1.5}
 
 .capa{padding-block:clamp(56px,7vw,96px) clamp(88px,10vw,140px);background:var(--c);color:var(--t)}
-.capa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,96px);align-items:center}.capa:nth-child(even) .cuento{order:2}.capa.aire{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.capa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,96px);align-items:center}.ladera .cuento,.roca .cuento{order:2}.capa.aire{grid-template-columns:minmax(0,1fr)}
 .figuras{display:flex;justify-content:center}figure{margin:0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:10px;font-weight:600;text-align:center;font-size:16px}
-.escalada{width:min(100%,370px)}.ceiba{width:min(100%,470px)}.guanes,.estratos{width:min(100%,600px)}
-.dos{gap:20px;align-items:flex-end}.dos figure{flex:1}.dos .cucarachero{flex:1.15}
-.figuras figure{opacity:0;transform:translateY(40px);transition:opacity .8s .15s,transform 1.1s cubic-bezier(.16,1,.3,1) .15s}.vista figure{opacity:1;transform:none}
-.vista .colibri img{animation:flota 2.6s ease-in-out infinite alternate}@keyframes flota{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+.escalada{width:min(100%,430px)}.ceiba{width:min(100%,520px)}.guanes,.estratos{width:min(100%,640px)}
+.dos{gap:clamp(24px,6vw,88px);align-items:flex-end}.dos figure{flex:1}
+/* el dibujo aparece de izquierda a derecha, como si lo estuvieran pintando */
+.figuras figure{-webkit-mask:linear-gradient(90deg,#000 42%,#0000 58%) 100% 0/250% 100%;mask:linear-gradient(90deg,#000 42%,#0000 58%) 100% 0/250% 100%;transition:-webkit-mask-position 1.6s ease-out .2s,mask-position 1.6s ease-out .2s}.figuras.figuras figure:last-child:not(:first-child){transition-delay:.6s}.vista figure{-webkit-mask-position:0 0;mask-position:0 0}
 .filo{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(26px,4.4vw,60px);fill:var(--c)}
 .donde{font-weight:700}.capa h3{margin:8px 0 14px;font-size:clamp(28px,3.9vw,50px);line-height:1.08;text-wrap:balance}.texto{font-size:18px;max-width:54ch}
-.mesa{--c:#ecc98f;--t:#1c0f0d}.aire{--c:#dfa45c;--t:#1c0f0d}.ladera{--c:#cf7f3f;--t:#1c0f0d}.cuevas{--c:#a63f22;--t:#fff6ea}.roca{--c:#6d2518;--t:#fff6ea}.fondo{--c:#1c0f0d;--t:#fff6ea}
+.mesa{--c:#ecc98f;--t:#1c0f0d}.aire{--c:#dfa45c;--t:#1c0f0d}.ladera{--c:#d98f4e;--t:#1c0f0d}.cuevas{--c:#8a3019;--t:#fff6ea}.roca{--c:#6d2518;--t:#fff6ea}.fondo{--c:#1c0f0d;--t:#fff6ea}
 .cuento>*{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
 .cuento>:nth-child(2){transition-delay:.08s}.cuento>:nth-child(3){transition-delay:.18s}
 .vista .cuento>*{opacity:1;transform:none}
@@ -84,6 +84,6 @@ summary{min-height:44px;display:list-item;padding-block:9px;font-weight:700;curs
 .nota{font-size:14px;margin-top:12px;color:#e6d6c4}
 .santander :focus-visible{outline-color:currentColor}
 @media(max-width:900px){.mesa-puesta ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.abre,.capa,.capa.aire{grid-template-columns:minmax(0,1fr)}.capa:nth-child(even) .cuento{order:0}.escalada{width:250px}.ceiba{width:min(100%,340px)}.dos{gap:12px}figcaption{font-size:15px}details ul{columns:1}.abre p{font-size:18px}}
+@media(max-width:760px){.abre,.capa,.capa.aire{grid-template-columns:minmax(0,1fr)}.ladera .cuento,.roca .cuento{order:0}.escalada{width:280px}.ceiba{width:min(100%,340px)}.dos{gap:12px}figcaption{font-size:14px}details ul{columns:1}.abre p{font-size:18px}}
 @media(max-width:480px){.mesa-puesta ul{gap:32px 16px}.mesa-puesta h3{font-size:18px}.mesa-puesta li p{font-size:15px;line-height:1.45}}
 </style>
