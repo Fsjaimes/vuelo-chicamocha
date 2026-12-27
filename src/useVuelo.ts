@@ -14,7 +14,7 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
   const movil = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches
   const mando: Mando = { p: 0, hora: null, vista: 'final', revelado: 0, amanece: 0, cabina: 0, desde: 'cabina', giro: [0, 0], guino: 0, cabeceo: 0, zoom: 1, raton: [0, 0], quieto }
-  const ui = reactive({ carga: 0, listo: false, abierto: false, error: '', p: 0, reloj: '', altitud: '', vista: 'final' as Vista, hora: 15.9, desde: '' as Desde | '', fuera: false, sonido: false, palabra: false, triangulos: 0 })
+  const ui = reactive({ carga: 0, listo: false, abierto: false, error: '', p: 0, reloj: '', altitud: '', vista: 'final' as Vista, hora: 15.9, desde: '' as Desde | '', fuera: false, sonido: false, palabra: false })
   const perfil = shallowRef<{ vuelo: number; suelo: number }[]>([]), nodo = ref(0)
   let lenis: Lenis | null = null, sonido: ReturnType<typeof creaSonido> | null = null, viaje: gsap.core.Tween | null = null, desfase = [0, 0], linea: gsap.core.Timeline | null = null, id = 0, vivo = true
 
@@ -91,7 +91,7 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
       const r = await cargaRelieve(import.meta.env.BASE_URL + 'terreno/', t => { ui.carga = Math.max(ui.carga, t) })
       await new Promise(f => setTimeout(f, 30)) // deja pintar el 100 %
       e = creaEscena(lienzo.value!, r, mando, movil)
-      perfil.value = e.vuelo.perfil(); ui.triangulos = e.triangulos; ui.palabra = await e.ponPalabra()
+      perfil.value = e.vuelo.perfil(); ui.palabra = await e.ponPalabra()
     } catch (x) { console.warn(x); ui.error = 'Este navegador no pudo abrir la escena 3D, pero puedes leer el recorrido.' }
     ui.listo = true
 

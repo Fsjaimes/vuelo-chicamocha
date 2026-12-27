@@ -1,0 +1,101 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { CAPAS, FUENTES, PLANES, SABORES } from '../contenido'
+import parapente from '../imagenes/parapente.jpg'
+import teleferico from '../imagenes/teleferico.jpg'
+import rio from '../imagenes/rio.jpg'
+import cepita from '../imagenes/cepita.jpg'
+
+defineEmits<{ ir: [parada: number] }>()
+const imagenes: Record<string, string> = { parapente, teleferico, rio, cepita }
+/** Filo de cada capa: una línea quebrada distinta, como los estratos de la pared. */
+const filo = (n: number) => { let d = 'M0 60'; for (let i = 0; i <= 24; i++) d += `L${i * 60} ${(26 + 13 * Math.sin(i * 0.9 + n * 2.1) + 9 * Math.sin(i * 2.3 + n * 5)).toFixed(1)}`; return d + 'V60Z' }
+/** Trazo del sismógrafo: casi quieto, con dos sacudidas. */
+const pulso = Array.from({ length: 241 }, (_, i) => { const g = (c: number, a: number) => a * Math.exp(-(((i - c) / 13) ** 2)); return `${i ? 'L' : 'M'}${i * 5} ${(50 + (2 + g(70, 24) + g(176, 40)) * Math.sin(i * 1.9) * Math.cos(i * 0.37)).toFixed(1)}` }).join('')
+
+const capas = ref<HTMLElement | null>(null)
+let ojo: IntersectionObserver | null = null
+onMounted(() => {
+  ojo = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { e.target.classList.add('vista'); ojo?.unobserve(e.target) } }, { threshold: 0.3 })
+  capas.value?.querySelectorAll('.capa').forEach(e => ojo!.observe(e))
+})
+onBeforeUnmount(() => ojo?.disconnect())
+</script>
+
+<template>
+  <div class="santander">
+    <section class="abre">
+      <h2>El mundo ya puso los ojos en Santander</h2>
+      <p>En noviembre de 2026, el Cañón del Chicamocha entró en la lista de los 100 sitios de patrimonio geológico mundial que elige la Unión Internacional de Ciencias Geológicas. Baja por sus capas: cada una guarda una historia.</p>
+    </section>
+
+    <div ref="capas">
+      <section v-for="(c, i) in CAPAS" :key="c.id" class="capa" :class="c.id">
+        <svg class="filo" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path :d="filo(i)" /></svg>
+        <div><p class="donde">{{ c.donde }}</p><h3>{{ c.titulo }}</h3><p class="texto">{{ c.texto }}</p></div>
+        <svg v-if="c.id === 'fondo'" class="pulso" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path :d="pulso" /></svg>
+      </section>
+    </div>
+
+    <section class="planes">
+      <h2>Ahora ven a verlo de verdad</h2>
+      <ul>
+        <li v-for="p in PLANES" :key="p.imagen">
+          <img :src="imagenes[p.imagen]" alt="" width="900" height="600" loading="lazy" decoding="async">
+          <h3>{{ p.titulo }}</h3><p>{{ p.texto }}</p>
+          <button type="button" class="enlace" @click="$emit('ir', p.parada)">{{ p.boton }}</button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="mesa-puesta">
+      <h2>Y llega con hambre</h2>
+      <dl><div v-for="[n, d] in SABORES" :key="n"><dt>{{ n }}</dt><dd>{{ d }}</dd></div></dl>
+      <p class="aviso"><b>Antes de ir:</b> de diciembre a abril suele llover menos. Lleva agua, sombrero y protector solar, y confirma horarios y precios con cada lugar, porque cambian.</p>
+    </section>
+
+    <footer>
+      <div class="cierre"><p>Hecho con cariño por Santander.<br><b>Frank Jaimes</b> · <a href="https://github.com/Fsjaimes">github.com/Fsjaimes</a></p><button id="volver" type="button" class="boton" @click="$emit('ir', 0)">Volver a volar</button></div>
+      <details><summary>De dónde salen los datos</summary><ul><li v-for="[t, m, u] in FUENTES" :key="u">{{ t }}: <a :href="u" target="_blank" rel="noopener">{{ m }}</a></li></ul></details>
+      <p class="nota">El relieve, el río, las vías y el teleférico están donde quedan en la realidad. La altura está exagerada 1,2 veces; los colores, las plantas, las estaciones y las casas son una interpretación.</p>
+      <p class="nota">Relieve: <span lang="en">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</span> Las organizaciones a cargo del programa Copernicus, por ley o por delegación, no asumen ninguna responsabilidad por el uso de Copernicus WorldDEM-30. Río, vías y lugares: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, con licencia ODbL.</p>
+    </footer>
+  </div>
+</template>
+
+<style scoped>
+.santander{--lado:max(4vw,20px,calc((100vw - 1240px)/2));position:relative;z-index:6;overflow:clip;background:#f6e7cc;color:var(--hondo)}
+section,footer{position:relative;padding-inline:var(--lado)}
+h3{margin:0;font:400 22px/1.2 var(--titulo)}ul{list-style:none;margin:0;padding:0}
+.abre{padding-block:clamp(64px,9vw,128px) clamp(72px,9vw,120px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px 56px;align-items:end}
+.abre h2{font-size:clamp(36px,5.4vw,72px);text-wrap:balance}.abre p{font-size:20px;line-height:1.5}
+
+.capa{padding-block:clamp(56px,7vw,96px) clamp(88px,10vw,140px);background:var(--c);color:var(--t)}
+.capa>div{max-width:620px}.capa:nth-child(even)>div{margin-left:auto}
+.filo{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(26px,4.4vw,60px);fill:var(--c)}
+.donde{font-weight:700}.capa h3{margin:8px 0 14px;font-size:clamp(28px,3.9vw,50px);line-height:1.08;text-wrap:balance}.texto{font-size:18px;max-width:54ch}
+.mesa{--c:#ecc98f;--t:#1c0f0d}.aire{--c:#dfa45c;--t:#1c0f0d}.ladera{--c:#cf7f3f;--t:#1c0f0d}.cuevas{--c:#a63f22;--t:#fff6ea}.roca{--c:#6d2518;--t:#fff6ea}.fondo{--c:#1c0f0d;--t:#fff6ea}
+.capa>div>*{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
+.capa>div>:nth-child(2){transition-delay:.08s}.capa>div>:nth-child(3){transition-delay:.18s}
+.capa.vista>div>*{opacity:1;transform:none}
+.fondo{padding-bottom:clamp(190px,20vw,260px)}
+.pulso{position:absolute;left:0;bottom:40px;width:100%;height:130px;fill:none;stroke:var(--sol);stroke-width:2.5}.pulso path{vector-effect:non-scaling-stroke}
+.pulso{clip-path:inset(0 100% 0 0);transition:clip-path 3.6s linear .4s}
+.vista .pulso{clip-path:inset(0)}
+
+.planes{padding-block:clamp(64px,8vw,112px)}
+.planes ul{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,64px) 32px}
+.planes img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:18px}.planes h3{font-size:26px;margin-bottom:6px}.planes li p{max-width:52ch}
+.planes .enlace{padding:0}.planes .enlace:hover{color:#a63f22}
+.mesa-puesta{padding-block:clamp(56px,7vw,96px);background:#a63f22;color:var(--tinta)}
+dl{margin:clamp(28px,4vw,48px) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px}dt{font:400 21px/1.2 var(--titulo);margin-bottom:8px}dd{margin:0}
+.aviso{max-width:70ch;font-size:18px}
+footer{padding-block:48px 36px;background:var(--hondo);color:var(--tinta)}
+.cierre{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-bottom:28px}
+summary{min-height:44px;display:list-item;padding-block:9px;font-weight:700;cursor:pointer}details ul{columns:2;column-gap:48px;padding-bottom:16px;font-size:15px}details li{break-inside:avoid;padding-block:4px}
+.nota{font-size:14px;margin-top:12px;color:#e6d6c4}
+.santander :focus-visible{outline-color:currentColor}
+@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.abre,.planes ul{grid-template-columns:minmax(0,1fr)}details ul{columns:1}.abre p{font-size:18px}}
+@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}}
+</style>

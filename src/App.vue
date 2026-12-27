@@ -5,7 +5,7 @@ import { MIRADORES, PARADAS } from './contenido'
 import Cargador from './componentes/Cargador.vue'
 import Perfil from './componentes/Perfil.vue'
 import Explorar from './componentes/Explorar.vue'
-import Taller from './componentes/Taller.vue'
+import Santander from './componentes/Santander.vue'
 
 const lienzo = ref<HTMLCanvasElement | null>(null), pista = ref<HTMLElement | null>(null)
 const v = useVuelo(lienzo, pista), { ui, nodo, perfil } = v
@@ -34,7 +34,7 @@ const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55)
         <Perfil v-if="perfil.length" :class="{ ver: ui.abierto && !ui.desde && ui.p < 4.6 }" :datos="perfil" :p="ui.p" :nodo="nodo" @ir="v.irA" />
         <section class="inicio" :class="{ activa: activa(0) }">
           <h1 :class="{ oculto: ui.palabra }">Chicamocha</h1>
-          <p class="sube">{{ ui.error || 'Un día entero sobre el cañón, del borde de la mesa hasta el río.' }}</p>
+          <p class="sube">{{ ui.error || 'Un día entero volando sobre el gran cañón de Santander, del borde de la Mesa hasta el río.' }}</p>
           <p class="sube acciones"><button id="empezar" type="button" class="boton" @click="v.irA(1)">Empezar el vuelo</button><button id="saltar" type="button" class="enlace" @click="v.irA(5)">Explorar por mi cuenta</button></p>
         </section>
 
@@ -48,7 +48,7 @@ const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55)
         <Explorar v-if="!ui.error" :activa="activa(5)" :vista="ui.vista" :hora="ui.hora" :reloj="ui.reloj" :arrastre="v.arrastre" @vista="v.ponVista" @hora="v.ponHora" @acerca="v.acerca" />
       </div>
     </div>
-    <Taller :triangulos="ui.triangulos" @volver="v.irA(0)" />
+    <Santander @ir="v.irA" />
   </main>
 
   <div v-if="ui.desde" class="mirada" v-on="v.mirada" />

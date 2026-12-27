@@ -120,6 +120,6 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     lento = lento * 0.95 + dt * 0.05
     if (cuadros > 100 && lento > 0.027 && dpr > 0.7) { dpr = Math.max(0.7, dpr * 0.82); mide(); cuadros = 20; lento = 0; if (dpr < 1) u.uSMon.value = 0 }
   }
-  return { dibuja, cuida, ponPalabra, estado, vuelo, cable, info: () => ({ triangulos: R.info.render.triangles, llamadas: R.info.render.calls }), triangulos: Math.round(terreno.triangulos + veg.triangulos) }
+  return { dibuja, cuida, ponPalabra, estado, vuelo, cable, info: () => ({ triangulos: R.info.render.triangles, llamadas: R.info.render.calls }) }
 }
 export type Escena = ReturnType<typeof creaEscena>
