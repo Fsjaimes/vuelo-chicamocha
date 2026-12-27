@@ -1,6 +1,6 @@
 # Vuelo sobre el Chicamocha
 
-Un vuelo interactivo en 3D sobre el Cañón del Chicamocha (Santander, Colombia), guiado por el scroll y del amanecer al atardecer. Incluye un viaje en teleférico y un modo para explorar, cambiar la hora y ver las capas de la escena.
+Un vuelo interactivo en 3D sobre el Cañón del Chicamocha (Santander, Colombia), guiado por el scroll y del amanecer al atardecer. Se puede mirar en primera persona desde una cabina del teleférico, un parapente, el puente de Pescadero y un balcón de Cepitá. Incluye un modo para explorar, cambiar la hora y ver las capas de la escena.
 
 Hecho con Vue 3, TypeScript, Vite, Three.js, GLSL, GSAP y Lenis.
 
@@ -33,6 +33,7 @@ npm run build     # deja el sitio estático en dist/
 ## Qué tocar para cambiar algo
 
 - **Ruta de la cámara y hora de cada parada:** `PUNTOS` y `HORAS` en `src/escena/camara.ts`.
+- **Vistas en primera persona:** posición y ruta del parapente en `src/escena/miradores.ts`; textos y límites de giro en `src/contenido.ts`.
 - **Color de la luz a lo largo del día:** tabla `DIA` en `src/escena/luz.ts`.
 - **Cantidad y tamaño de las plantas:** `especies` en `src/escena/vegetacion.ts`.
 - **Ubicación de los lugares:** coordenadas en `src/escena/lugares.ts`.
