@@ -23,28 +23,22 @@ export const MIRADORES: Record<Desde, { entra: string; sale: string; pista?: str
 }
 
 /** Sección final: un descenso por las capas del cañón. Cada dato tiene su fuente en FUENTES. */
-export interface Capa { id: string; donde: string; titulo: string; texto: string }
+/** Imágenes de src/imagenes, hechas en herramientas/ilustraciones. nombre se escribe debajo. */
+export interface Figura { archivo: string; w: number; h: number; alt: string; nombre?: string }
+export interface Capa { id: string; donde: string; titulo: string; texto: string; figuras?: Figura[] }
 export const CAPAS: Capa[] = [
-  { id: 'mesa', donde: 'En el borde, a 1.569 m', titulo: 'Una pared con cerca de 200 rutas', texto: 'En La Mojarra, en la Mesa de los Santos, se escala sobre arenisca con el cañón a la espalda. Hay rutas para quien empieza y para quien ya vive colgado de la roca.' },
-  { id: 'aire', donde: 'En el aire', titulo: '291 especies de aves', texto: 'Siete solo viven en Colombia. Dos son las joyas del cañón: el cucarachero de Nicéforo y el colibrí ventricastaño, dos aves amenazadas.' },
-  { id: 'ladera', donde: 'En la ladera', titulo: 'Un árbol que no crece en ningún otro lugar del mundo', texto: 'La ceiba barrigona solo existe en estos cañones de Santander. Florece entre finales de diciembre y comienzos de enero, con pétalos que pasan de blancos a rosados. Está en peligro: las cabras se comen los brotes.' },
-  { id: 'cuevas', donde: 'En las cuevas', titulo: 'Más de 15 mil dibujos de los guanes', texto: 'Los dejaron en 25 cuevas de la región, donde vivieron hasta el siglo XVII. También nos heredaron un antojo: las hormigas culonas tostadas con sal, que salen con las primeras lluvias del año.' },
-  { id: 'roca', donde: 'En la roca', titulo: 'Rocas de hasta 1.200 millones de años', texto: 'Son mucho más viejas que los dinosaurios. El cañón es un recién llegado: se demoró unos 30 millones de años en tomar esta forma.' },
+  { id: 'mesa', donde: 'En el borde, a 1.569 m', titulo: 'Una pared con cerca de 200 rutas', texto: 'En La Mojarra, en la Mesa de los Santos, se escala sobre arenisca con el cañón a la espalda. Hay rutas para quien empieza y para quien ya vive colgado de la roca.', figuras: [{ archivo: 'escalada', w: 611, h: 994, alt: 'Persona escalando una pared de arenisca con cuerda y casco' }] },
+  { id: 'aire', donde: 'En el aire', titulo: '291 especies de aves', texto: 'Siete solo viven en Colombia. Dos son las joyas del cañón: el cucarachero de Nicéforo y el colibrí ventricastaño, dos aves amenazadas.', figuras: [{ archivo: 'cucarachero', w: 733, h: 448, nombre: 'Cucarachero de Nicéforo', alt: 'Ave parda de ceja blanca, con alas y cola rayadas, sobre una rama' }, { archivo: 'colibri', w: 745, h: 663, nombre: 'Colibrí ventricastaño', alt: 'Colibrí de pecho verde brillante y vientre castaño frente a una flor' }] },
+  { id: 'ladera', donde: 'En la ladera', titulo: 'Un árbol que no crece en ningún otro lugar del mundo', texto: 'La ceiba barrigona solo existe en estos cañones de Santander. Florece entre finales de diciembre y comienzos de enero, con pétalos que pasan de blancos a rosados. Está en peligro: las cabras se comen los brotes.', figuras: [{ archivo: 'ceiba', w: 642, h: 898, alt: 'Ceiba barrigona florecida, con el tronco hinchado y las raíces a la vista' }] },
+  { id: 'cuevas', donde: 'En las cuevas', titulo: 'Más de 15 mil dibujos de los guanes', texto: 'Los dejaron en 25 cuevas de la región, donde vivieron hasta el siglo XVII. También nos heredaron un antojo: las hormigas culonas tostadas con sal, que salen con las primeras lluvias del año.', figuras: [{ archivo: 'guanes', w: 854, h: 647, alt: 'Roca con dibujos en rojo: dos figuras de brazos en alto, una mano, un sol, una espiral y una malla' }] },
+  { id: 'roca', donde: 'En la roca', titulo: 'Rocas de hasta 1.200 millones de años', texto: 'Son mucho más viejas que los dinosaurios. El cañón es un recién llegado: se demoró unos 30 millones de años en tomar esta forma.', figuras: [{ archivo: 'estratos', w: 874, h: 743, alt: 'Corte del cañón con sus capas de roca, el río en el fondo y un fósil en espiral' }] },
   { id: 'fondo', donde: 'A 150 km bajo tierra', titulo: 'Aquí tiembla unas 30 veces al día', texto: 'Debajo de Los Santos está el nido sísmico de Bucaramanga, con cerca del 45 % de los sismos de Colombia. La mayoría son pequeños y muy profundos, así que casi no se notan.' },
 ]
-/** Planes para el viaje. parada: a cuál del vuelo lleva el botón. */
-export const PLANES = [
-  { imagen: 'parque', parada: 3, boton: 'Ver el parque en 3D', titulo: 'Pasar el día en el Parque Nacional del Chicamocha', texto: 'Le dicen Panachi y es la gran parada del cañón. Sube en chiva al mirador 360°, conoce el Museo Guane, lánzate por el cable vuelo o refréscate en el acuaparque.' },
-  { imagen: 'parapente', parada: 1, boton: 'Ver la Mesa en 3D', titulo: 'Volar en parapente', texto: 'Un vuelo con instructor dura unos 20 minutos, si el clima ayuda. Se ven la Mesa, Cepitá, Aratoca y Jordán.' },
-  { imagen: 'teleferico', parada: 2, boton: 'Ver el teleférico en 3D', titulo: 'Cruzar en teleférico', texto: 'Sale de la Mesa, para junto al río y termina en el parque. Son tres estaciones y el cañón entero bajo tus pies.' },
-  { imagen: 'rio', parada: 4, boton: 'Ver el río en 3D', titulo: 'Caminar hasta el río', texto: 'Un camino real une Los Santos con Jordán, al fondo del cañón, en unas dos horas. Sal temprano y lleva agua, que el calor aprieta.' },
-  { imagen: 'cepita', parada: 5, boton: 'Ver Cepitá en 3D', titulo: 'Quedarse en Cepitá', texto: 'Queda a unos 66 km de Bucaramanga, casi dos horas en carro. Se va a caminar entre ceibas y a no hacer nada.' },
-]
-export const SABORES = [
-  ['Mute', 'Sopa espesa de maíz pelado, carnes, callo y granos. En Bucaramanga no falta.'],
-  ['Cabro con pepitoria', 'Asado o guisado, con un arroz oscuro y yuca. Es plato de celebración.'],
-  ['Hormigas culonas', 'Tostadas y con sal. Se cosechan al empezar las lluvias, sobre todo en abril y mayo.'],
-  ['Bocadillo veleño', 'Guayaba y azúcar envueltas en hoja de bijao. Viene de Vélez y tiene denominación de origen.'],
+export const SABORES: (Figura & { nombre: string; texto: string })[] = [
+  { archivo: 'mute', w: 900, h: 700, nombre: 'Mute', texto: 'Sopa espesa de maíz pelado, carnes, callo y granos. En Bucaramanga no falta.', alt: 'Plato hondo de mute con maíz, carne y zanahoria' },
+  { archivo: 'cabro', w: 900, h: 700, nombre: 'Cabro con pepitoria', texto: 'Asado o guisado, con un arroz oscuro y yuca. Es plato de celebración.', alt: 'Costillas de cabro con arroz de pepitoria, yuca, ají y limón' },
+  { archivo: 'hormigas', w: 900, h: 700, nombre: 'Hormigas culonas', texto: 'Tostadas y con sal. Se cosechan al empezar las lluvias, sobre todo en abril y mayo.', alt: 'Cazuela de barro llena de hormigas culonas tostadas' },
+  { archivo: 'bocadillo', w: 900, h: 700, nombre: 'Bocadillo veleño', texto: 'Guayaba y azúcar envueltas en hoja de bijao. Viene de Vélez y tiene denominación de origen.', alt: 'Tres bocadillos de guayaba sobre una hoja de bijao' },
 ]
 export const FUENTES: [tema: string, medio: string, url: string][] = [
   ['Patrimonio geológico', 'Vanguardia, noviembre de 2026', 'https://www.vanguardia.com/santander/2026/11/06/el-canon-del-chicamocha-es-reconocido-como-uno-de-los-100-sitios-geologicos-mas-importantes-del-mundo/'],
@@ -58,10 +52,8 @@ export const FUENTES: [tema: string, medio: string, url: string][] = [
   ['Escalada', 'Mountain Project', 'https://www.mountainproject.com/area/106555548/la-mojarra-canon-del-chicamocha'],
   ['Parque', 'Wikipedia', 'https://es.wikipedia.org/wiki/Parque_nacional_del_Chicamocha'],
   ['Monumento a la Santandereanidad', 'Santander Travel', 'https://www.santander.travel/planes-13-m/20-monumento-a-la-santandereanidad.htm'],
-  ['Parque y teleférico', 'Colombia Travel', 'https://colombia.travel/es/socorro/conoce-el-parque-nacional-del-chicamocha'],
-  ['Parapente, café y caminatas', 'Colombia Travel', 'https://colombia.travel/es/los-santos'],
-  ['Camino real', 'Civitatis', 'https://www.civitatis.com/es/barichara/camino-real-chicamocha-teleferico-panachi/'],
-  ['Distancia a Cepitá', 'Calcular Ruta', 'https://www.calcularruta.com/cepita-bucaramanga.html'],
+  ['Teleférico', 'Colombia Travel', 'https://colombia.travel/es/socorro/conoce-el-parque-nacional-del-chicamocha'],
+  ['Café y parapente', 'Colombia Travel', 'https://colombia.travel/es/los-santos'],
   ['Pueblo de Cepitá', 'Infobae, 2025', 'https://www.infobae.com/colombia/2025/04/30/explore-un-pueblo-escondido-en-santander-que-deleita-a-sus-visitantes-con-cascadas-secretas-y-vistas-impresionantes/'],
   ['Cocina', 'Colombia.com', 'https://www.colombia.com/gastronomia/noticias/cuales-son-los-platos-mas-representativos-y-tradicionales-de-la-cocina-de-los-santanderes-593956'],
 ]

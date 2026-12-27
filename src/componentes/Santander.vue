@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { CAPAS, FUENTES, PLANES, SABORES } from '../contenido'
-import parapente from '../imagenes/parapente.jpg'
-import teleferico from '../imagenes/teleferico.jpg'
-import rio from '../imagenes/rio.jpg'
-import parque from '../imagenes/parque.jpg'
-import cepita from '../imagenes/cepita.jpg'
+import { CAPAS, FUENTES, SABORES } from '../contenido'
 
 defineEmits<{ ir: [parada: number] }>()
-const imagenes: Record<string, string> = { parque, parapente, teleferico, rio, cepita }
+const imagenes = import.meta.glob<string>('../imagenes/*.webp', { eager: true, query: '?url', import: 'default' })
+const imagen = (n: string) => imagenes[`../imagenes/${n}.webp`]
 /** Filo de cada capa: una línea quebrada distinta, como los estratos de la pared. */
 const filo = (n: number) => { let d = 'M0 60'; for (let i = 0; i <= 24; i++) d += `L${i * 60} ${(26 + 13 * Math.sin(i * 0.9 + n * 2.1) + 9 * Math.sin(i * 2.3 + n * 5)).toFixed(1)}`; return d + 'V60Z' }
 /** Trazo del sismógrafo: casi quieto, con dos sacudidas. */
@@ -33,25 +29,15 @@ onBeforeUnmount(() => ojo?.disconnect())
     <div ref="capas">
       <section v-for="(c, i) in CAPAS" :key="c.id" class="capa" :class="c.id">
         <svg class="filo" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path :d="filo(i)" /></svg>
-        <div><p class="donde">{{ c.donde }}</p><h3>{{ c.titulo }}</h3><p class="texto">{{ c.texto }}</p></div>
+        <div class="cuento"><p class="donde">{{ c.donde }}</p><h3>{{ c.titulo }}</h3><p class="texto">{{ c.texto }}</p></div>
+        <div v-if="c.figuras" class="figuras" :class="{ dos: c.figuras.length > 1 }"><figure v-for="f in c.figuras" :key="f.archivo" :class="f.archivo"><img :src="imagen(f.archivo)" :alt="f.alt" :width="f.w" :height="f.h" loading="lazy" decoding="async"><figcaption v-if="f.nombre">{{ f.nombre }}</figcaption></figure></div>
         <svg v-if="c.id === 'fondo'" class="pulso" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true"><path :d="pulso" /></svg>
       </section>
     </div>
 
-    <section class="planes">
-      <h2>Ahora ven a verlo de verdad</h2>
-      <ul>
-        <li v-for="p in PLANES" :key="p.imagen">
-          <img :src="imagenes[p.imagen]" alt="" width="900" height="600" loading="lazy" decoding="async">
-          <div><h3>{{ p.titulo }}</h3><p>{{ p.texto }}</p>
-          <button type="button" class="enlace" @click="$emit('ir', p.parada)">{{ p.boton }}</button></div>
-        </li>
-      </ul>
-    </section>
-
     <section class="mesa-puesta">
       <h2>Y llega con hambre</h2>
-      <dl><div v-for="[n, d] in SABORES" :key="n"><dt>{{ n }}</dt><dd>{{ d }}</dd></div></dl>
+      <ul><li v-for="p in SABORES" :key="p.archivo"><img :src="imagen(p.archivo)" :alt="p.alt" :width="p.w" :height="p.h" loading="lazy" decoding="async"><h3>{{ p.nombre }}</h3><p>{{ p.texto }}</p></li></ul>
       <p class="aviso"><b>Antes de ir:</b> de diciembre a abril suele llover menos. Lleva agua, sombrero y protector solar, y confirma horarios y precios con cada lugar, porque cambian.</p>
     </section>
 
@@ -72,33 +58,32 @@ h3{margin:0;font:400 22px/1.2 var(--titulo)}ul{list-style:none;margin:0;padding:
 .abre h2{font-size:clamp(36px,5.4vw,72px);text-wrap:balance}.abre p{font-size:20px;line-height:1.5}
 
 .capa{padding-block:clamp(56px,7vw,96px) clamp(88px,10vw,140px);background:var(--c);color:var(--t)}
-.capa>div{max-width:620px}.capa:nth-child(even)>div{margin-left:auto}
+.capa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px clamp(32px,6vw,96px);align-items:center}.capa:nth-child(even) .cuento{order:2}.capa.aire{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.figuras{display:flex;justify-content:center}figure{margin:0}figure img{display:block;width:100%;height:auto}figcaption{margin-top:10px;font-weight:600;text-align:center;font-size:16px}
+.escalada{width:min(100%,370px)}.ceiba{width:min(100%,470px)}.guanes,.estratos{width:min(100%,600px)}
+.dos{gap:20px;align-items:flex-end}.dos figure{flex:1}.dos .cucarachero{flex:1.15}
+.figuras figure{opacity:0;transform:translateY(40px);transition:opacity .8s .15s,transform 1.1s cubic-bezier(.16,1,.3,1) .15s}.vista figure{opacity:1;transform:none}
+.vista .colibri img{animation:flota 2.6s ease-in-out infinite alternate}@keyframes flota{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
 .filo{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(26px,4.4vw,60px);fill:var(--c)}
 .donde{font-weight:700}.capa h3{margin:8px 0 14px;font-size:clamp(28px,3.9vw,50px);line-height:1.08;text-wrap:balance}.texto{font-size:18px;max-width:54ch}
 .mesa{--c:#ecc98f;--t:#1c0f0d}.aire{--c:#dfa45c;--t:#1c0f0d}.ladera{--c:#cf7f3f;--t:#1c0f0d}.cuevas{--c:#a63f22;--t:#fff6ea}.roca{--c:#6d2518;--t:#fff6ea}.fondo{--c:#1c0f0d;--t:#fff6ea}
-.capa>div>*{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
-.capa>div>:nth-child(2){transition-delay:.08s}.capa>div>:nth-child(3){transition-delay:.18s}
-.capa.vista>div>*{opacity:1;transform:none}
+.cuento>*{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1)}
+.cuento>:nth-child(2){transition-delay:.08s}.cuento>:nth-child(3){transition-delay:.18s}
+.vista .cuento>*{opacity:1;transform:none}
 .fondo{padding-bottom:clamp(190px,20vw,260px)}
 .pulso{position:absolute;left:0;bottom:40px;width:100%;height:130px;fill:none;stroke:var(--sol);stroke-width:2.5}.pulso path{vector-effect:non-scaling-stroke}
 .pulso{clip-path:inset(0 100% 0 0);transition:clip-path 3.6s linear .4s}
 .vista .pulso{clip-path:inset(0)}
 
-.planes{padding-block:clamp(64px,8vw,112px)}
-.planes ul{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,5vw,64px) 32px}
-.planes img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;margin-bottom:18px}.planes h3{font-size:26px;margin-bottom:6px}.planes li p{max-width:52ch}
-.planes .enlace{padding:0}.planes .enlace:hover{color:#a63f22}
-/* el parque abre la lista, a todo el ancho */
-.planes li:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 40px;align-items:center}.planes li:first-child img{margin:0}.planes li:first-child h3{font-size:clamp(26px,3.2vw,42px);line-height:1.1;margin-bottom:14px}.planes li:first-child p{font-size:18px}
-.mesa-puesta{padding-block:clamp(56px,7vw,96px);background:#a63f22;color:var(--tinta)}
-dl{margin:clamp(28px,4vw,48px) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 32px}dt{font:400 21px/1.2 var(--titulo);margin-bottom:8px}dd{margin:0}
+.mesa-puesta{padding-block:clamp(64px,8vw,112px)}
+.mesa-puesta ul{margin:clamp(28px,4vw,48px) 0 clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 28px}.mesa-puesta img{display:block;width:100%;height:auto;margin-bottom:10px}.mesa-puesta h3{font-size:21px;margin-bottom:6px}
 .aviso{max-width:70ch;font-size:18px}
 footer{padding-block:48px 36px;background:var(--hondo);color:var(--tinta)}
 .cierre{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-bottom:28px}
 summary{min-height:44px;display:list-item;padding-block:9px;font-weight:700;cursor:pointer}details ul{columns:2;column-gap:48px;padding-bottom:16px;font-size:15px}details li{break-inside:avoid;padding-block:4px}
 .nota{font-size:14px;margin-top:12px;color:#e6d6c4}
 .santander :focus-visible{outline-color:currentColor}
-@media(max-width:900px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.planes li:first-child img{margin-bottom:18px}.abre,.planes ul,.planes li:first-child{grid-template-columns:minmax(0,1fr)}details ul{columns:1}.abre p{font-size:18px}}
-@media(max-width:480px){dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.mesa-puesta ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.abre,.capa,.capa.aire{grid-template-columns:minmax(0,1fr)}.capa:nth-child(even) .cuento{order:0}.escalada{width:250px}.ceiba{width:min(100%,340px)}.dos{gap:12px}figcaption{font-size:15px}details ul{columns:1}.abre p{font-size:18px}}
+@media(max-width:480px){.mesa-puesta ul{gap:32px 16px}.mesa-puesta h3{font-size:18px}.mesa-puesta li p{font-size:15px;line-height:1.45}}
 </style>
