@@ -1,0 +1,109 @@
+import { onBeforeUnmount, onMounted, reactive, ref, shallowRef, type Ref } from 'vue'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import type { Mando, Vista } from './escena/Escena'
+import { creaSonido } from './sonido'
+
+gsap.registerPlugin(ScrollTrigger)
+export const TRAMOS = 5 // inicio + cuatro paradas + explorar
+
+/** Une el scroll, la interfaz y la escena. Los componentes solo leen y escriben este estado. */
+export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLElement | null>) {
+  const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const movil = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches
+  const mando: Mando = { p: 0, hora: null, vista: 'final', revelado: 0, amanece: 0, cabina: 0, guino: 0, cabeceo: 0, zoom: 1, raton: [0, 0], quieto }
+  const ui = reactive({ carga: 0, listo: false, abierto: false, error: '', p: 0, reloj: '', altitud: '', vista: 'final' as Vista, hora: 15.9, cabina: false, fuera: false, sonido: false, palabra: false, triangulos: 0 })
+  const perfil = shallowRef<{ vuelo: number; suelo: number }[]>([]), nodo = ref(0)
+  let lenis: Lenis | null = null, sonido: ReturnType<typeof creaSonido> | null = null, viaje: gsap.core.Tween | null = null, linea: gsap.core.Timeline | null = null, id = 0, vivo = true
+
+  /** Línea de tiempo del vuelo: en cada parada la cámara descansa y luego sigue. */
+  function trazaRuta() {
+    linea = gsap.timeline({ defaults: { ease: 'sine.inOut' }, scrollTrigger: { trigger: pista.value, start: 'top top', end: 'bottom bottom', scrub: true } })
+    for (let i = 0; i < TRAMOS; i++) { linea.to(mando, { p: i + 1, duration: 1 }); linea.addLabel(`p${i + 1}`, '+=0.17'); linea.to({}, { duration: 0.34 }) }
+  }
+  const yDe = (i: number) => i === 0 ? 0 : linea?.scrollTrigger?.labelToScroll(`p${i}`) ?? 0
+  function irA(i: number) { cierraCabina(); const y = yDe(i); if (lenis) lenis.scrollTo(y, { duration: 1.4 + Math.abs(i - ui.p) * 1.1, easing: t => t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2 }); else scrollTo(0, y) }
+
+  function ponVista(v: Vista) { mando.vista = ui.vista = v }
+  function ponHora(h: number) { ui.hora = h; mando.hora = h }
+  function subeCabina() {
+    ui.cabina = true; lenis?.stop(); document.documentElement.style.overflow = 'hidden'
+    mando.cabina = 0.001; viaje = gsap.to(mando, { cabina: 1, duration: 46, delay: 0.8, ease: 'none', onComplete: () => { gsap.delayedCall(2.5, cierraCabina) } })
+  }
+  function cierraCabina() { if (!ui.cabina) return; if (movil) mando.raton = [0, 0]; viaje?.kill(); mando.cabina = 0; ui.cabina = false; document.documentElement.style.overflow = ''; lenis?.start() }
+  function alternaSonido() { sonido ??= creaSonido(); ui.sonido = !ui.sonido; sonido.activa(ui.sonido) }
+
+  /** Arrastrar para girar en el modo explorar; el movimiento vertical en pantallas táctiles sigue siendo scroll. */
+  const arrastre = {
+    pointerdown(e: PointerEvent) { const el = e.currentTarget as HTMLElement; el.setPointerCapture(e.pointerId); el.dataset.x = `${e.clientX}`; el.dataset.y = `${e.clientY}` },
+    pointermove(e: PointerEvent) {
+      const el = e.currentTarget as HTMLElement; if (!el.hasPointerCapture(e.pointerId)) return
+      gsap.to(mando, { guino: mando.guino - (e.clientX - +el.dataset.x!) * 0.009, cabeceo: e.pointerType === 'touch' ? mando.cabeceo : Math.max(-0.55, Math.min(0.5, mando.cabeceo - (e.clientY - +el.dataset.y!) * 0.006)), duration: 0.5, ease: 'power2.out', overwrite: true })
+      el.dataset.x = `${e.clientX}`; el.dataset.y = `${e.clientY}`
+    },
+    keydown(e: KeyboardEvent) {
+      const d = { ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key]; if (!d) return
+      e.preventDefault(); gsap.to(mando, { guino: mando.guino + d[0], cabeceo: Math.max(-0.55, Math.min(0.5, mando.cabeceo + d[1])), duration: 0.4 })
+    },
+  }
+  /** En pantallas táctiles, arrastrar durante el viaje en cabina gira la mirada. */
+  const mirada = {
+    pointerdown: arrastre.pointerdown,
+    pointermove(e: PointerEvent) {
+      const el = e.currentTarget as HTMLElement; if (e.pointerType === 'mouse' || !el.hasPointerCapture(e.pointerId)) return
+      const lim = (v: number) => Math.max(-0.9, Math.min(0.9, v))
+      mando.raton = [lim(mando.raton[0] - (e.clientX - +el.dataset.x!) / innerWidth * 1.3), lim(mando.raton[1] - (e.clientY - +el.dataset.y!) / innerHeight * 1.3)]
+      el.dataset.x = `${e.clientX}`; el.dataset.y = `${e.clientY}`
+    },
+  }
+  const acerca = (k: number) => gsap.to(mando, { zoom: Math.max(0.45, Math.min(1.35, mando.zoom * k)), duration: 0.6 })
+
+  function abre() {
+    ui.abierto = true
+    if (quieto) { mando.revelado = 400; mando.amanece = 1; return }
+    gsap.timeline().to(mando, { revelado: 300, duration: 5, ease: 'power2.in' }, 0.5).to(mando, { amanece: 1, duration: 3, ease: 'power1.inOut' }, 2.4)
+  }
+
+  onMounted(async () => {
+    history.scrollRestoration = 'manual'; scrollTo(0, 0)
+    trazaRuta()
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && cierraCabina(); addEventListener('keydown', tecla)
+    if (!movil && !quieto) addEventListener('pointermove', e => { mando.raton = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5] })
+    if (!quieto) { lenis = new Lenis({ autoRaf: false, lerp: 0.085 }); lenis.on('scroll', ScrollTrigger.update) }
+    let e: import('./escena/Escena').Escena | null = null
+    try {
+      const [{ cargaRelieve }, { creaEscena }] = await Promise.all([import('./escena/relieve'), import('./escena/Escena')])
+      const r = await cargaRelieve(import.meta.env.BASE_URL + 'terreno/', t => { ui.carga = Math.max(ui.carga, t) })
+      await new Promise(f => setTimeout(f, 30)) // deja pintar el 100 %
+      e = creaEscena(lienzo.value!, r, mando, movil)
+      perfil.value = e.vuelo.perfil(); ui.triangulos = e.triangulos; ui.palabra = await e.ponPalabra()
+    } catch (x) { console.warn(x); ui.error = 'Este navegador no pudo abrir la escena 3D, pero puedes leer el recorrido.' }
+    ui.listo = true
+
+    let antes = 0, reloj = 0, ultimaP = 0
+    const cuadro = (ahora: number, unico = false) => {
+      const dt = Math.min(0.1, (ahora - antes) / 1000 || 0.016); antes = ahora
+      lenis?.raf(ahora)
+      const fuera = scrollY > (pista.value?.offsetHeight ?? 0) - 4 // el pie tapa la escena
+      ui.fuera = scrollY > (pista.value?.offsetHeight ?? 0) - 80
+      if (e && (!fuera || unico)) { e.dibuja(ahora / 1000, dt); if (!unico) e.cuida(dt) }
+      if (mando.p < 4.6 && mando.hora !== null) mando.hora = null
+      if (mando.p < 4.6 && ui.vista !== 'final') ponVista('final')
+      ui.p = mando.p; nodo.value = Math.round(mando.p)
+      if (e && (ahora - reloj > 90 || unico)) {
+        reloj = ahora; const h = e.estado.hora, m = Math.floor(h % 1 * 12) * 5
+        ui.reloj = `${Math.floor(h)}:${String(m).padStart(2, '0')}`; ui.altitud = `${e.estado.altitud.toLocaleString('es-CO')} m`
+        if (ui.sonido) sonido?.mueve(e.estado.altitud, ahora / 1000, Math.abs(mando.p - ultimaP) * 6); ultimaP = mando.p
+      }
+    }
+    const bucle = (t: number) => { if (!vivo) return; cuadro(t); id = requestAnimationFrame(bucle) }
+    if (import.meta.env.MODE === 'prueba') {
+      Object.assign(window, { ver(o: Partial<Mando>, t = 20) { vivo = false; cancelAnimationFrame(id); gsap.globalTimeline.clear(); Object.assign(mando, { revelado: 400, amanece: 1 }, o); ui.abierto = true; if (o.cabina) for (let i = 0; i < 40; i++) cuadro(t * 1000 + i * 100, true); else cuadro(t * 1000, true); return e?.info() } })
+      return
+    }
+    abre(); id = requestAnimationFrame(bucle)
+  })
+  onBeforeUnmount(() => { vivo = false; cancelAnimationFrame(id); lenis?.destroy(); ScrollTrigger.getAll().forEach(s => s.kill()) })
+  return { ui, nodo, perfil, irA, ponVista, ponHora, subeCabina, cierraCabina, alternaSonido, arrastre, mirada, acerca }
+}
