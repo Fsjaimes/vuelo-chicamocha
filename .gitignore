@@ -1,0 +1,7 @@
+node_modules
+dist
+herramientas/salida
+herramientas/datos
+herramientas/.venv
+.env
+.DS_Store
