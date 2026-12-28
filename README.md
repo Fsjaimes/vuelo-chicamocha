@@ -41,7 +41,7 @@ En **Vercel**, donde está publicado, basta con conectar el repositorio: compila
 ## Qué tocar para cambiar algo
 
 - **Ruta de la cámara y hora de cada parada:** `PUNTOS` y `HORAS` en `src/escena/camara.ts`.
-- **Vistas en primera persona:** posición y ruta del parapente en `src/escena/miradores.ts`; textos y límites de giro en `src/contenido.ts`.
+- **Vistas en primera persona:** posición y ruta del parapente en `src/escena/miradores.ts`; interior de la cabina y brazos del piloto en `src/escena/primera.ts`; textos y límites de giro en `src/contenido.ts`.
 - **Datos y platos de la sección final:** `CAPAS` y `SABORES` en `src/contenido.ts`. Si cambias un dato, actualiza también `FUENTES`.
 - **Parque Nacional del Chicamocha:** monumento, plaza, acuaparque y mirador en `src/escena/parque.ts`.
 - **Color de la luz a lo largo del día:** tabla `DIA` en `src/escena/luz.ts`.
