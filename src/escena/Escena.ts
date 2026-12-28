@@ -33,7 +33,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
   const cielo = creaCielo(u), terreno = creaTerreno(r, u, vuelo.recorrido(), Array.from({ length: 80 }, (_, i) => cable.en(i / 79)), fino), agua = creaAgua(u, r), veg = creaVegetacion(r, piezas, fino)
   u.uHue.value = creaHuellas(r, veg.sombras, fino)
   const tele = creaTeleferico(r, cable, piezas), aire = creaVoladores(piezas, r)
-  const miradores = creaMiradores(r, cable, piezas)
+  const miradores = creaMiradores(r, cable, piezas, u)
   escena.add(miradores.grupo, cielo, terreno.malla, agua, veg.grupo, creaPueblo(r, piezas), creaPuente(r, piezas), creaParque(r, piezas), tele.grupo, aire.grupo)
   u.uRevC.value.set(vuelo.origen[0].x + 34, vuelo.origen[0].z)
 
@@ -75,10 +75,10 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
   comp.addPass(new EffectPass(cam, new SMAAEffect()))
   R.toneMappingExposure = 1.25
 
-  let ancho = 1, alto = 1
+  let ancho = 1, alto = 1, campo = 46
   function mide() {
     ancho = lienzo.clientWidth || innerWidth; alto = lienzo.clientHeight || innerHeight; R.setPixelRatio(dpr); comp.setSize(ancho, alto, false)
-    cam.aspect = ancho / alto; cam.fov = ancho < alto ? 62 : 46; cam.updateProjectionMatrix(); ubicaPalabra()
+    cam.aspect = ancho / alto; cam.fov = campo = ancho < alto ? 62 : 46; cam.updateProjectionMatrix(); ubicaPalabra()
   }
   // en el celular la barra del navegador aparece y desaparece: solo se rehace si el lienzo cambió de verdad
   mide(); addEventListener('resize', () => { if (lienzo.clientWidth !== ancho || lienzo.clientHeight !== alto) mide() })
@@ -95,13 +95,15 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     tubo += (Math.sign(mando.cabina) - tubo) * Math.min(1, dt * 2.6); if (mando.cabina > 0) tc = mando.cabina
     let ladeo = 0
     if (tubo > 0.002) { const e = suave(0, 1, tubo); ladeo = miradores.pose(mando.desde, tc, q, oc, mc) * e; ojo.lerp(oc, e); mira.lerp(mc, e) }
-    miradores.acompana(mando.desde === 'parapente' && tubo > 0.93, ojo, mira, -ladeo)
     const k = Math.min(1, dt * 2.6), giro = mezcla(0.06, 0.75, tubo); sx += (mando.raton[0] - sx) * k; sy += (mando.raton[1] - sy) * k
     cam.position.copy(ojo); cam.lookAt(mira)
     const g = Math.min(1, dt * 12), e = suave(0, 1, tubo); gx += (mando.giro[0] - gx) * g; gy += (mando.giro[1] - gy) * g
     angulo.setFromQuaternion(cam.quaternion); angulo.y += Math.atan2(Math.sin(gx), Math.cos(gx)) * e - sx * giro; angulo.x = limita(angulo.x + gy * e - sy * giro * 0.6, -1.45, 1.45); angulo.z = 0
     cam.quaternion.setFromEuler(angulo); if (ladeo) cam.rotateZ(ladeo * Math.cos(gx))
     if (!mando.quieto) { cam.rotateZ(Math.sin(t * 0.31) * 0.0022); cam.position.y += Math.sin(t * 0.47) * 0.018 }
+    // con techo o vela encima hace falta más campo de visión; lo que llevas se mueve con la cámara
+    const lleva = mando.desde === 'cabina' || mando.desde === 'parapente'; cam.fov = mezcla(campo, ancho < alto ? 76 : 62, lleva ? e : 0)
+    dir.copy(cam.position).sub(ojo).add(oc); miradores.acompana(mando.desde, tubo, dir, V().copy(mc), -ladeo, q, ancho < alto)
     const cor = suave(0.5, 1, p) * (1 - suave(EXPLORAR - 0.6, EXPLORAR - 0.1, p)) * (1 - tubo)
     if (ancho > 760 && ancho > alto) cam.setViewOffset(ancho, alto, -ancho * 0.13 * cor, 0, ancho, alto); else cam.setViewOffset(ancho, alto, 0, alto * 0.17 * cor, ancho, alto)
 

@@ -5,7 +5,7 @@ import { comun } from './glsl'
 import { TAU, azar } from './util'
 
 /** Tipo de superficie, por vértice. El shader decide con esto cómo pintarla. */
-export const MATE = 0, TEJA = 1, VENTANA = 2, HOJA = 3, FAROL = 4, VIDRIO = 5, ALA = 6
+export const MATE = 0, TEJA = 1, VENTANA = 2, HOJA = 3, FAROL = 4, VIDRIO = 5, ALA = 6, DENTRO = 7
 
 /** Un único material para todo lo que no es terreno: menos programas y luz coherente. */
 export function materialPiezas(u: Uniformes) {
@@ -41,6 +41,7 @@ export function materialPiezas(u: Uniformes) {
       float l=hoja?max(nl*.55+.45,0.)*.8:max(nl,0.);
       float ao=celda(aUv(w.xz),9.);ao=mix(ao*ao,1.,smoothstep(1.,6.,w.y-altura(w.xz)));
       vec3 luz=uSolC*l*s+uAmb*(.55+.45*N.y)*ao+uSolC*vec3(.5,.36,.26)*.1*ao*smoothstep(0.,.3,uSol.y);
+      if(k>6.5)luz=uAmb*(.8+.2*N.y)+uSolC*(l*s*.4+.12); // bajo techo: luz pareja
       if(hoja)luz+=uSolC*vec3(.5,.6,.15)*pow(max(dot(normalize(w-cameraPosition),uSol),0.),3.)*.5*s;
       col*=luz;
       if(uVista!=3.){

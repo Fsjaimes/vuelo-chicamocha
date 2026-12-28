@@ -5,6 +5,8 @@ import { CASA, PUEBLO, type Cable } from './lugares'
 import { FAROL, TEJA, VENTANA, barra, caja, follaje, pinta, une } from './piezas'
 import { parapente, posePuente } from './construido'
 import { poseMirador } from './parque'
+import { creaBrazos, creaCabina } from './primera'
+import type { Uniformes } from './uniformes'
 import { V, limita, mezcla, suave } from './util'
 
 /** Casa de dos pisos en la plaza de Cepitá; el balcón mira a la iglesia. */
@@ -34,15 +36,17 @@ function casaBalcon() {
 /** El vuelo en parapente: sale del borde de la Mesa, cruza el cañón por encima del cable y baja hacia el río. */
 const RUTA = [[-26, 18.2, 0], [-21, 17.2, -12], [-14, 16, -22], [-6, 14.6, -27], [3, 13, -22], [6, 11.6, -12], [2, 10.2, -3], [-5, 9, 4], [-10, 7.8, 9], [-9, 6.4, 15], [-3, 5, 14], [-1.5, 3.4, 9]].map(p => V(...p as [number, number, number]))
 
-export function creaMiradores(r: Relieve, cable: Cable, m: T.Material) {
+export function creaMiradores(r: Relieve, cable: Cable, m: T.Material, u: Uniformes) {
   const grupo = new T.Group(), curva = new T.CatmullRomCurve3(RUTA, false, 'centripetal'), p = V(), q = V(), eje = V()
   curva.arcLengthDivisions = 400
   const N = 200, sube = Array.from({ length: N + 1 }, (_, i) => { curva.getPointAt(i / N, p); let h = -9; for (let a = 0; a < 8; a++) h = Math.max(h, r.altura(p.x + Math.cos(a * Math.PI / 4), p.z + Math.sin(a * Math.PI / 4))); return Math.max(0, h + 1.5 - p.y) })
   const ancho = sube.map((_, i) => Math.max(...sube.slice(Math.max(0, i - 6), i + 7))), liso = ancho.map((_, i) => { const v = ancho.slice(Math.max(0, i - 6), i + 7); return v.reduce((a, b) => a + b) / v.length })
   const vuela = (t: number, o: T.Vector3) => { t = limita(t); curva.getPointAt(t, o); const f = Math.min(N - 0.001, t * N), i = f | 0; o.y += mezcla(liso[i], liso[i + 1], f - i); return o }
 
-  // tu propia vela: se ve al mirar hacia arriba; abajo, las piernas
+  // tu propia vela: se ve al mirar hacia arriba; al frente, las manos en los mandos; abajo, las piernas
   const vela = new T.Mesh(parapente(['#f0b23c', '#d8402a', '#f4ead8'], true), m); vela.scale.setScalar(0.36); vela.visible = false; vela.frustumCulled = false; grupo.add(vela)
+  const brazos = creaBrazos(m); vela.add(brazos.grupo)
+  const cabina = creaCabina(u, m); grupo.add(cabina.grupo); let rumbo = 0
   const casa = new T.Mesh(casaBalcon(), m); casa.position.set(CASA.x, r.altura(CASA.x, CASA.z), CASA.z); casa.layers.enable(1); grupo.add(casa)
   const pu = posePuente(r), agua = r.cauce(pu.x, pu.z), alto = poseMirador(r)
 
@@ -50,9 +54,11 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material) {
   function pose(desde: Desde, t: number, s: number, ojo: T.Vector3, mira: T.Vector3) {
     if (desde === 'cabina') {
       // sale ya despegada de la torre y frena antes de entrar a la estación
-      const e = suave(0, 1, limita(t)), v = 0.03 + e * 0.89; ojo.copy(cable.carril(v, -1)); mira.copy(cable.en(Math.min(1, v + 0.12))); mira.y -= 0.7 + 1.5 * (1 - e); ojo.y -= 0.24
-      if (e > 0.8) { eje.copy(cable.panachi).add(V(12, -1, 5)); mira.lerp(eje, suave(0.8, 1, e)) }
+      const e = suave(0, 1, limita(t)), v = 0.03 + e * 0.89; ojo.copy(cable.carril(v, -1)); rumbo = cable.rumbo(v); ojo.y -= 0.24
       ojo.y = Math.max(ojo.y, r.altura(ojo.x, ojo.z) + 0.9)
+      // de frente y un poco hacia abajo: se ven el ventanal y el comienzo del piso de vidrio
+      const baja = limita(p.copy(cable.carril(Math.min(1, v + 0.05), -1)).sub(ojo).normalize().y * 0.35 - 0.3, -0.52, -0.2)
+      mira.set(ojo.x + Math.sin(rumbo) * 10, ojo.y + baja * 10, ojo.z + Math.cos(rumbo) * 10)
       return 0
     }
     if (desde === 'puente') {
@@ -69,9 +75,11 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material) {
     ojo.y += Math.sin(s * 0.5) * 0.05; mira.y -= 0.35
     return e > 0.96 || e < 0.03 ? 0 : -limita(vira * 0.55, -0.3, 0.3)
   }
-  /** La vela acompaña a la cámara. giro: rumbo del vuelo. */
-  function acompana(visible: boolean, ojo: T.Vector3, mira: T.Vector3, ladeo: number) {
-    vela.visible = visible; if (!visible) return
+  /** Lo que llevas contigo: la cabina o la vela con tus manos. dentro va de 0 a 1 mientras la cámara entra. */
+  function acompana(desde: Desde, dentro: number, ojo: T.Vector3, mira: T.Vector3, ladeo: number, s: number, angosto: boolean) {
+    cabina.grupo.visible = desde === 'cabina' && dentro > 0.3; if (cabina.grupo.visible) cabina.pon(ojo, rumbo, s)
+    vela.visible = desde === 'parapente' && dentro > 0.93; if (!vela.visible) return
+    brazos.mueve(ladeo, s, angosto)
     vela.rotation.set(0, Math.atan2(mira.x - ojo.x, mira.z - ojo.z), ladeo, 'YXZ'); p.set(0, 1.12 * 0.36, 0).applyEuler(vela.rotation); vela.position.copy(ojo).add(p)
   }
   return { grupo, pose, acompana, vuela }

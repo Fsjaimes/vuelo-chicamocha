@@ -126,10 +126,18 @@ export function parapente(tonos: string[], mio = false) {
     if (i % 3 === 1) for (const c of [0.12, 0.7]) l.push(barra(P(a, c, 0), V(Math.sign(a) * (mio ? 0.17 : 0.05), mio ? -1 : -1.12, mio ? 0.3 : 0), 0.0025, 0.0025, '#332a28', 3))
   }
   if (mio) {
+    // torso y silla del arnés: cierran el cuerpo al mirar hacia abajo
+    const bola = (x: number, y: number, z: number, a: number, b: number, c: number, t: string) => l.push(pinta(new T.SphereGeometry(1, 40, 28).scale(a, b, c).translate(x, y, z), t))
+    bola(0, -1.505, -0.075, 0.135, 0.13, 0.08, '#33424c'); bola(0, -1.55, -0.03, 0.165, 0.07, 0.17, '#22303a')
+    for (const s of [-1, 1]) {
+      l.push(barra(V(0, -1.405, -0.085), V(s * 0.2, -1.36, -0.02), 0.062, 0.046, '#1f7f7a', 28)) // hombros de la chaqueta
+      l.push(barra(V(s * 0.085, -1.345, -0.06), V(s * 0.06, -1.47, 0.012), 0.009, 0.009, '#f0b23c', 12)); bola(s * 0.085, -1.345, -0.06, 0.0092, 0.0092, 0.0092, '#f0b23c')
+    }
+    bola(0, -1.405, -0.085, 0.063, 0.063, 0.063, '#1f7f7a'); l.push(barra(V(-0.07, -1.425, -0.004), V(0.07, -1.425, -0.004), 0.008, 0.008, '#f0b23c', 12))
     // bandas, piernas y botas
     for (const s of [-1, 1]) {
-      l.push(barra(V(s * 0.17, -1, 0.3), V(s * 0.15, -1.55, 0.1), 0.0045, 0.0045, '#22303a', 5))
-      l.push(barra(V(s * 0.07, -1.5, 0.05), V(s * 0.075, -1.47, 0.3), 0.036, 0.03, '#3a4a54', 14), pinta(new T.SphereGeometry(0.031, 14, 10).translate(s * 0.075, -1.47, 0.3), '#3a4a54'), barra(V(s * 0.075, -1.47, 0.3), V(s * 0.08, -1.62, 0.5), 0.028, 0.02, '#3a4a54', 14))
+      l.push(barra(V(s * 0.17, -1, 0.3), V(s * 0.1, -1.49, 0.1), 0.0045, 0.0045, '#22303a', 5))
+      l.push(barra(V(s * 0.07, -1.505, -0.04), V(s * 0.075, -1.47, 0.3), 0.045, 0.03, '#3a4a54', 20), pinta(new T.SphereGeometry(0.031, 14, 10).translate(s * 0.075, -1.47, 0.3), '#3a4a54'), barra(V(s * 0.075, -1.47, 0.3), V(s * 0.08, -1.62, 0.5), 0.028, 0.02, '#3a4a54', 14))
       l.push(pinta(new T.SphereGeometry(1, 14, 10).scale(0.027, 0.024, 0.055).rotateX(-0.25).translate(s * 0.082, -1.62, 0.54), '#8a3a22'), pinta(new T.SphereGeometry(1, 12, 8).scale(0.028, 0.009, 0.057).rotateX(-0.25).translate(s * 0.082, -1.642, 0.542), '#d8ccb8'))
     }
     return une(l)
