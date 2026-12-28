@@ -56,7 +56,8 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material, u: Unifor
       const v = t; ojo.copy(cable.carril(v, -1)); rumbo = cable.rumbo(v); ojo.y -= 0.24
       ojo.y = Math.max(ojo.y, r.altura(ojo.x, ojo.z) + 0.9)
       // de frente y un poco hacia abajo: se ven el ventanal y el comienzo del piso de vidrio
-      const baja = limita(p.copy(cable.carril(Math.min(1, v + 0.05), -1)).sub(ojo).normalize().y * 0.35 - 0.3, -0.52, -0.2)
+      // y cuando el cable trepa, la mirada sube con él para ver llegar la estación
+      const cuesta = p.copy(cable.carril(Math.min(1, v + 0.05), -1)).sub(ojo).normalize().y, baja = limita(cuesta * (cuesta > 0 ? 0.85 : 0.35) - 0.3, -0.52, 0.06)
       mira.set(ojo.x + Math.sin(rumbo) * 10, ojo.y + baja * 10, ojo.z + Math.cos(rumbo) * 10)
       return 0
     }

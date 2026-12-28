@@ -25,17 +25,18 @@ function materialVidrio(u: Uniformes) {
 const W = 0.19, L = 0.28, H = 0.37, OJO = V(0, 0.215, -0.1)
 
 export function creaCabina(u: Uniformes, m: T.Material) {
-  const rojo = '#b23a24', crema = '#f1e8d8', acero = '#b9bdc0', madera = '#b9824e', l: T.BufferGeometry[] = []
+  const rojo = '#c8321f', blanco = '#c3c9ca', crema = '#f1e8d8', acero = '#b9bdc0', madera = '#b9824e', l: T.BufferGeometry[] = []
   const c = (x: number, y: number, z: number, w: number, h: number, d: number, t: string) => l.push(caja(x, y, z, w, h, d, t, DENTRO))
   const tubo = (a: T.Vector3, b: T.Vector3, r: number, t: string, tipo = DENTRO) => { const g = barra(a, b, r, r, t, 10); (g.attributes.tipo.array as Float32Array).fill(tipo); l.push(g) }
   // marco del piso con dos travesaños, y viga y techo arriba
   for (const s of [-1, 1]) { c(s * (W - 0.008), 0, 0, 0.022, 0.022, L * 2, acero); c(0, 0, s * (L - 0.008), W * 2, 0.022, 0.022, acero); c(0, 0.001, s * 0.095, W * 2, 0.012, 0.009, acero) }
-  for (const s of [-1, 1]) { c(s * (W - 0.005), H - 0.025, 0, 0.024, 0.05, L * 2, rojo); c(0, H - 0.025, s * (L - 0.005), W * 2, 0.05, 0.024, rojo) }
-  c(0, H + 0.004, 0, W * 2, 0.014, L * 2, crema); for (const z of [-0.14, 0, 0.14]) c(0, H - 0.006, z, W * 2 - 0.03, 0.008, 0.01, acero)
+  for (const s of [-1, 1]) { c(s * (W - 0.005), H - 0.025, 0, 0.024, 0.05, L * 2, blanco); c(0, H - 0.008, s * (L - 0.005), W * 2, 0.018, 0.02, blanco) }
+  // techo macizo solo al centro, donde cuelga el brazo; adelante y atrás son claraboyas para ver el cable y las estaciones
+  c(0, H + 0.004, -0.05, W * 2, 0.014, 0.22, crema); for (const z of [-0.16, 0.06]) c(0, H - 0.004, z, W * 2 - 0.03, 0.014, 0.012, blanco)
   // esquinas, parales de los costados y zócalo
   for (const a of [-1, 1]) {
-    for (const b of [-1, 1]) c(a * (W - 0.006), H / 2, b * (L - 0.006), 0.022, H, 0.022, rojo)
-    for (const z of [-0.095, 0.095]) c(a * (W - 0.002), H / 2, z, 0.01, H, 0.012, rojo)
+    for (const b of [-1, 1]) c(a * (W - 0.006), H / 2, b * (L - 0.006), 0.022, H, 0.022, blanco)
+    for (const z of [-0.095, 0.095]) c(a * (W - 0.002), H / 2, z, 0.01, H, 0.012, blanco)
     c(a * (W - 0.002), 0.05, 0, 0.01, 0.085, L * 2, rojo)
     // banca de listones, sin tapa por debajo para no tapar el piso
     for (let i = 0; i < 3; i++) c(a * (W - 0.024 - i * 0.021), 0.098, 0, 0.017, 0.007, L * 2 - 0.09, madera)
@@ -48,7 +49,7 @@ export function creaCabina(u: Uniformes, m: T.Material) {
   }
   // brazo que sube hasta el cable
   tubo(V(0, H, 0), V(0, 0.45, 0), 0.012, '#2a2220', MATE)
-  const v = [caja(0, 0, 0, W * 2 - 0.02, 0.006, L * 2 - 0.02, '#fff')]
+  const v = [caja(0, 0, 0, W * 2 - 0.02, 0.006, L * 2 - 0.02, '#fff'), caja(0, H, 0.17, W * 2 - 0.02, 0.003, 0.21, '#fff'), caja(0, H, -0.22, W * 2 - 0.02, 0.003, 0.11, '#fff')]
   for (const s of [-1, 1]) v.push(caja(s * W, 0.205, 0, 0.003, 0.235, L * 2 - 0.02, '#fff'), caja(0, 0.17, s * L, W * 2 - 0.02, 0.32, 0.003, '#fff'))
   const grupo = new T.Group(), caja3 = new T.Mesh(une(l), m), vidrio = new T.Mesh(une(v), materialVidrio(u)), p = V()
   caja3.frustumCulled = vidrio.frustumCulled = false; vidrio.renderOrder = 4; grupo.add(caja3, vidrio); grupo.visible = false
