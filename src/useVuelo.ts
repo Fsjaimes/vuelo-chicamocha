@@ -14,9 +14,9 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
   const movil = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer:coarse)').matches
   const mando: Mando = { p: 0, hora: null, vista: 'final', revelado: 0, amanece: 0, cabina: 0, desde: 'cabina', giro: [0, 0], guino: 0, cabeceo: 0, zoom: 1, raton: [0, 0], quieto }
-  const ui = reactive({ carga: 0, listo: false, abierto: false, error: '', p: 0, reloj: '', altitud: '', vista: 'final' as Vista, hora: 15.9, desde: '' as Desde | '', fuera: false, sonido: false, palabra: false })
+  const ui = reactive({ carga: 0, listo: false, abierto: false, error: '', p: 0, reloj: '', altitud: '', vista: 'final' as Vista, hora: 15.9, desde: '' as Desde | '', fuera: false, atras: false, sonido: false, palabra: false })
   const perfil = shallowRef<{ vuelo: number; suelo: number }[]>([]), nodo = ref(0)
-  let lenis: Lenis | null = null, sonido: ReturnType<typeof creaSonido> | null = null, viaje: gsap.core.Tween | null = null, desfase = [0, 0], linea: gsap.core.Timeline | null = null, id = 0, vivo = true
+  let lenis: Lenis | null = null, sonido: ReturnType<typeof creaSonido> | null = null, viaje: gsap.core.Tween | null = null, mira: gsap.core.Tween | null = null, desfase = [0, 0], linea: gsap.core.Timeline | null = null, id = 0, vivo = true
 
   /** Línea de tiempo del vuelo: en cada parada la cámara descansa y luego sigue. */
   function trazaRuta() {
@@ -31,7 +31,7 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
   /** Duración del recorrido en segundos; los que no aparecen son miradores quietos. */
   const DURA: Partial<Record<Desde, number>> = { cabina: 46, parapente: 80 }
   function subeA(d: Desde) {
-    ui.desde = mando.desde = d; mando.giro = [0, 0]; desfase = [0, 0]; lenis?.stop(); document.documentElement.style.overflow = 'hidden'
+    ui.desde = mando.desde = d; ui.atras = false; mira?.kill(); mando.giro = [0, 0]; desfase = [0, 0]; lenis?.stop(); document.documentElement.style.overflow = 'hidden'
     viaje?.kill(); mando.cabina = 0.001; const dura = DURA[d]
     if (dura) viaje = gsap.to(mando, { cabina: 1, duration: dura, delay: 0.8, ease: 'none', onComplete: () => { gsap.delayedCall(2.5, () => { if (ui.desde === d && mando.cabina === 1) cierraCabina() }) } })
   }
@@ -53,8 +53,15 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
   }
   /** En primera persona, arrastrar (o las flechas) gira la mirada. */
   function giraMirada(dx: number, dy: number) {
+    mira?.kill()
     const [lados, arriba, abajo] = GIRO[mando.desde]
     mando.giro = [Math.max(-lados, Math.min(lados, mando.giro[0] + dx)), Math.max(-abajo, Math.min(arriba, mando.giro[1] + dy))]
+    ui.atras = Math.cos(mando.giro[0]) < 0
+  }
+  /** Da media vuelta, o vuelve al frente si ya se está mirando atrás. */
+  function daVuelta() {
+    const T = Math.PI * 2, g = mando.giro[0], meta = ui.atras ? Math.round(g / T) * T : (Math.floor(g / T) + 0.5) * T, o = { x: g, y: mando.giro[1] }
+    ui.atras = !ui.atras; mira?.kill(); mira = gsap.to(o, { x: meta, y: 0, duration: quieto ? 0 : 1.3, ease: 'power2.inOut', onUpdate: () => { mando.giro = [o.x, o.y] } })
   }
   const cursor = (e: PointerEvent) => [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]
   const mirada = {
@@ -119,5 +126,5 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
     abre(); id = requestAnimationFrame(bucle)
   })
   onBeforeUnmount(() => { vivo = false; cancelAnimationFrame(id); lenis?.destroy(); ScrollTrigger.getAll().forEach(s => s.kill()) })
-  return { ui, nodo, perfil, irA, ponVista, ponHora, subeA, cierraCabina, alternaSonido, arrastre, mirada, acerca }
+  return { ui, nodo, perfil, irA, ponVista, ponHora, subeA, cierraCabina, daVuelta, alternaSonido, arrastre, mirada, acerca }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { TRAMOS, useVuelo } from './useVuelo'
-import { EXPLORAR, MIRADORES, PARADAS } from './contenido'
+import { EXPLORAR, GIRO, MIRADORES, PARADAS } from './contenido'
 import Cargador from './componentes/Cargador.vue'
 import Perfil from './componentes/Perfil.vue'
 import Explorar from './componentes/Explorar.vue'
@@ -52,5 +52,5 @@ const velo = computed(() => ui.desde ? 0 : Math.max(0, Math.min(1, (ui.p - 0.55)
   </main>
 
   <div v-if="ui.desde" class="mirada" v-on="v.mirada" />
-  <div v-if="ui.desde" class="viaje"><p>{{ MIRADORES[ui.desde].pista ?? 'Arrastra para mirar alrededor' }}</p><button type="button" class="boton" @click="v.cierraCabina">{{ MIRADORES[ui.desde].sale }}</button></div>
+  <div v-if="ui.desde" class="viaje"><p>{{ MIRADORES[ui.desde].pista ?? 'Arrastra para mirar alrededor' }}</p><div><button v-if="GIRO[ui.desde][0] === Infinity" id="atras" type="button" class="boton oscuro" @click="v.daVuelta">{{ ui.atras ? 'Mirar al frente' : 'Mirar atrás' }}</button><button id="salir" type="button" class="boton" @click="v.cierraCabina">{{ MIRADORES[ui.desde].sale }}</button></div></div>
 </template>

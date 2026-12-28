@@ -1,7 +1,7 @@
 /** Lugares desde donde se puede mirar en primera persona. */
 export type Desde = 'cabina' | 'parapente' | 'mirador' | 'puente' | 'balcon'
 /** Cuánto se puede girar en cada uno, en radianes: hacia los lados, arriba y abajo. */
-export const GIRO: Record<Desde, [lados: number, arriba: number, abajo: number]> = { cabina: [1.9, 0.7, 0.8], parapente: [Infinity, 1.1, 1.1], mirador: [Infinity, 1, 1], puente: [Infinity, 1, 1], balcon: [1.25, 0.6, 0.7] }
+export const GIRO: Record<Desde, [lados: number, arriba: number, abajo: number]> = { cabina: [Infinity, 0.9, 1.25], parapente: [Infinity, 1.1, 1.1], mirador: [Infinity, 1, 1], puente: [Infinity, 1, 1], balcon: [1.25, 0.6, 0.7] }
 
 export interface Parada { id: string; nombre: string; /** nombre corto para la barra de paradas */ corto?: string; texto: string; dato: string; pie: string; mirador: Desde }
 export const PARADAS: Parada[] = [
@@ -16,7 +16,7 @@ export const EXPLORAR = PARADAS.length + 1
 /** Botones de cada vista en primera persona. */
 export const MIRADORES: Record<Desde, { entra: string; sale: string; pista?: string }> = {
   parapente: { entra: 'Volar en parapente', sale: 'Terminar el vuelo', pista: 'Arrastra para mirar alrededor. Arriba está tu vela' },
-  cabina: { entra: 'Subir a la cabina', sale: 'Bajar de la cabina' },
+  cabina: { entra: 'Subir a la cabina', sale: 'Bajar de la cabina', pista: 'El piso es de vidrio: arrastra para mirar abajo' },
   mirador: { entra: 'Subir al mirador 360°', sale: 'Bajar del mirador', pista: 'Arrastra para dar la vuelta completa' },
   puente: { entra: 'Pararse en el puente', sale: 'Salir del puente' },
   balcon: { entra: 'Asomarse al balcón', sale: 'Salir del balcón' },

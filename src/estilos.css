@@ -8,7 +8,7 @@ p{margin:0}button{color:inherit;font:inherit}a{color:inherit;text-underline-offs
 .escena{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block}
 .velo{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#1c0f0dd4 0,#1c0f0dba 17%,#1c0f0d85 32%,#1c0f0d42 45%,#1c0f0d14 57%,#1c0f0d00 68%)}
 .boton{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--tinta);color:var(--hondo);font-weight:700;cursor:pointer;transition:background .2s}
-.boton:hover{background:var(--sol)}
+@media(hover:hover){.boton:hover{background:var(--sol)}}
 .enlace{min-height:48px;padding:0 6px;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
 .redondo{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#1c0f0d80;cursor:pointer}.redondo:hover{background:var(--sol);color:var(--hondo)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -37,6 +37,7 @@ main{position:relative;z-index:2}
  body{font-size:16px}.velo{background:linear-gradient(0deg,#1c0f0df0 0,#1c0f0dd6 36%,#1c0f0d80 52%,#1c0f0d26 63%,#1c0f0d00 72%)}
  .parada{top:auto;bottom:116px;transform:none;right:20px;max-width:560px;gap:12px}.inicio{bottom:116px;right:20px;font-size:18px}.dato b{font-size:28px}
 }
+.viaje>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.oscuro{background:#1c0f0dcc;color:var(--tinta)}@media(hover:hover){.oscuro:hover{background:var(--sol);color:var(--hondo)}}
 .viaje p{padding:4px 14px;border-radius:99px;background:#1c0f0d99}.viaje .boton{pointer-events:auto}
 /* celular acostado: poca altura, todo más compacto */
 @media(max-height:520px) and (orientation:landscape){
