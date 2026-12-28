@@ -50,11 +50,10 @@ export function creaMiradores(r: Relieve, cable: Cable, m: T.Material, u: Unifor
   const casa = new T.Mesh(casaBalcon(), m); casa.position.set(CASA.x, r.altura(CASA.x, CASA.z), CASA.z); casa.layers.enable(1); grupo.add(casa)
   const pu = posePuente(r), agua = r.cauce(pu.x, pu.z), alto = poseMirador(r)
 
-  /** Coloca ojo y mirada; devuelve la inclinación del cuerpo. */
+  /** Coloca ojo y mirada (en la cabina, t es su lugar en el cable); devuelve la inclinación del cuerpo. */
   function pose(desde: Desde, t: number, s: number, ojo: T.Vector3, mira: T.Vector3) {
     if (desde === 'cabina') {
-      // sale ya despegada de la torre y frena antes de entrar a la estación
-      const e = suave(0, 1, limita(t)), v = 0.03 + e * 0.89; ojo.copy(cable.carril(v, -1)); rumbo = cable.rumbo(v); ojo.y -= 0.24
+      const v = t; ojo.copy(cable.carril(v, -1)); rumbo = cable.rumbo(v); ojo.y -= 0.24
       ojo.y = Math.max(ojo.y, r.altura(ojo.x, ojo.z) + 0.9)
       // de frente y un poco hacia abajo: se ven el ventanal y el comienzo del piso de vidrio
       const baja = limita(p.copy(cable.carril(Math.min(1, v + 0.05), -1)).sub(ojo).normalize().y * 0.35 - 0.3, -0.52, -0.2)

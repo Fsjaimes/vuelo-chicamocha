@@ -93,8 +93,9 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
     if (libre > 0) vuelo.gira(ojo, mira, mando.guino * libre, mando.cabeceo * libre, mezcla(1, mando.zoom, libre))
     // en primera persona: cabina, parapente, puente o balcón
     tubo += (Math.sign(mando.cabina) - tubo) * Math.min(1, dt * 2.6); if (mando.cabina > 0) tc = mando.cabina
+    const enCable = mando.desde === 'cabina' && tubo > 0.002, lugar = tele.anda(mando.quieto ? 0 : dt, mando.desde === 'cabina' ? mando.cabina : 0)
     let ladeo = 0
-    if (tubo > 0.002) { const e = suave(0, 1, tubo); ladeo = miradores.pose(mando.desde, tc, q, oc, mc) * e; ojo.lerp(oc, e); mira.lerp(mc, e) }
+    if (tubo > 0.002) { const e = suave(0, 1, tubo); ladeo = miradores.pose(mando.desde, enCable ? lugar : tc, q, oc, mc) * e; ojo.lerp(oc, e); mira.lerp(mc, e) }
     const k = Math.min(1, dt * 2.6), giro = mezcla(0.06, 0.75, tubo); sx += (mando.raton[0] - sx) * k; sy += (mando.raton[1] - sy) * k
     cam.position.copy(ojo); cam.lookAt(mira)
     const g = Math.min(1, dt * 12), e = suave(0, 1, tubo); gx += (mando.giro[0] - gx) * g; gy += (mando.giro[1] - gy) * g
@@ -109,7 +110,7 @@ export function creaEscena(lienzo: HTMLCanvasElement, r: Relieve, mando: Mando, 
 
     const meta = mando.hora ?? horaEn(p); hora = mando.hora === null ? meta : hora + (meta - hora) * Math.min(1, dt * 5)
     ponHora(u, hora); u.uT.value = q; u.uVista.value = VISTAS[mando.vista]; u.uRev.value = mando.revelado; u.uAmanece.value = mando.amanece
-    tele.mueve(q, tubo > 0.1 ? ojo : null) /* despeja el carril durante el viaje */; aire.mueve(q, tubo > 0.1 ? ojo : null); cielo.position.copy(cam.position); cam.updateMatrixWorld()
+    tele.mueve(enCable && tubo > 0.3); aire.mueve(q, tubo > 0.1 ? ojo : null); cielo.position.copy(cam.position); cam.updateMatrixWorld()
     if (palabra) { const o = (1 - suave(0.1, 0.4, p)) * suave(0.35, 1, mando.amanece); palabra.material.opacity = o; palabra.visible = o > 0.01 }
     if (fino && mando.vista !== 'curvas' && mando.vista !== 'malla' && u.uSMon.value) sombras()
     veg.cuida(cam.position)

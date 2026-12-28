@@ -29,7 +29,7 @@ export function useVuelo(lienzo: Ref<HTMLCanvasElement | null>, pista: Ref<HTMLE
   function ponVista(v: Vista) { mando.vista = ui.vista = v }
   function ponHora(h: number) { ui.hora = h; mando.hora = h }
   /** Duración del recorrido en segundos; los que no aparecen son miradores quietos. */
-  const DURA: Partial<Record<Desde, number>> = { cabina: 46, parapente: 80 }
+  const DURA: Partial<Record<Desde, number>> = { cabina: 100, parapente: 80 }
   function subeA(d: Desde) {
     ui.desde = mando.desde = d; ui.atras = false; mira?.kill(); mando.giro = [0, 0]; desfase = [0, 0]; lenis?.stop(); document.documentElement.style.overflow = 'hidden'
     viaje?.kill(); mando.cabina = 0.001; const dura = DURA[d]

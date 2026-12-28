@@ -2,7 +2,7 @@ import * as T from 'three'
 import type { Relieve } from './relieve'
 import { CARRIL, CASA, PUEBLO, PUENTE, sitio, type Cable } from './lugares'
 import { ALA, FAROL, MATE, TEJA, VENTANA, VIDRIO, barra, caja, copias, pinta, une, type Copia } from './piezas'
-import { TAU, V, azar } from './util'
+import { TAU, V, azar, limita } from './util'
 
 const poligono = (v: number[][], tono: string, tipo: number) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3)); g.computeVertexNormals(); return pinta(g, tono, tipo) }
 /** Techo a dos aguas con alero. */
@@ -106,13 +106,30 @@ export function creaTeleferico(r: Relieve, cable: Cable, m: T.Material) {
   const cab = (tono: string) => une([caja(0, -0.36, 0, 0.24, 0.1, 0.27, tono), caja(0, -0.13, 0, 0.23, 0.035, 0.26, tono), caja(0, -0.235, 0, 0.225, 0.19, 0.255, '#2c3a44', VIDRIO), ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => caja(a * 0.112, -0.23, b * 0.127, 0.014, 0.2, 0.014, tono)), barra(V(0, -0.12, 0), V(0, 0.01, 0), 0.01, 0.01, '#2a2220', 4), caja(0, 0.012, 0, 0.05, 0.03, 0.14, '#2a2220')])
   const mallas = ['#d8402a', '#f0b23c', '#e9e2d4'].map(c => { const x = new T.InstancedMesh(cab(c), m, Math.ceil(N / 3)); x.frustumCulled = false; x.layers.enable(1); g.add(x); return x })
   const M = new T.Matrix4()
-  const pos = (i: number, s: number) => { const v = i % 2, f = (((i + 0.5) / N + s * 0.0045) % 1 + 1) % 1, u = v ? 1 - f : f; return { p: cable.carril(u, v ? 1 : -1), a: cable.rumbo(u) } }
-  const mueve = (s: number, ojo: T.Vector3 | null) => {
-    for (let i = 0; i < N; i++) { const { p, a } = pos(i, s), tapa = ojo && i % 2 === 0 && p.distanceTo(ojo) < 1.7; M.makeRotationY(a).setPosition(p.x, tapa ? -50 : p.y, p.z); mallas[i % 3].setMatrixAt((i / 3) | 0, M) }
+  // todas cuelgan del mismo cable: un solo avance las mueve a la vez, también a la tuya, y ninguna alcanza a otra
+  const MARCHA = 0.0045, SALIDA = 0.03, LLEGADA = 0.92
+  let avance = 0, mia = -1, aBordo = false, desdeAvance = 0, tramo = 0
+  const lugar = (i: number) => (((i + 0.5) / N + avance) % 1 + 1) % 1
+  /** Arranca despacio, sigue a ritmo parejo y frena al llegar. */
+  const ritmo = (t: number) => { const a = 0.08; return (t < a ? t * t / (2 * a) : t < 1 - a ? t - a / 2 : 1 - a - (1 - t) ** 2 / (2 * a)) / (1 - a) }
+  /** viaje: de 0 a 1 mientras vas a bordo; 0 es sin pasajero. Devuelve por dónde va tu cabina. */
+  function anda(dt: number, viaje: number) {
+    if (viaje > 0) {
+      // te subes a la cabina que acaba de salir de la estación
+      if (!aBordo) { mia = -1; for (let i = 0; i < N; i += 2) if (lugar(i) >= SALIDA && (mia < 0 || lugar(i) < lugar(mia))) mia = i; desdeAvance = avance; tramo = LLEGADA - lugar(mia) }
+      avance = desdeAvance + tramo * ritmo(limita(viaje))
+    } else avance += dt * MARCHA
+    aBordo = viaje > 0
+    return mia < 0 ? SALIDA : lugar(mia)
+  }
+  const pos = (i: number) => { const v = i % 2, f = lugar(i), u = v ? 1 - f : f; return { p: cable.carril(u, v ? 1 : -1), a: cable.rumbo(u) } }
+  /** dentro: ya ves tu cabina por dentro, así que la de fuera se esconde. */
+  const mueve = (dentro: boolean) => {
+    for (let i = 0; i < N; i++) { const { p, a } = pos(i), tapa = dentro && i === mia; M.makeRotationY(a).setPosition(p.x, tapa ? -50 : p.y, p.z); mallas[i % 3].setMatrixAt((i / 3) | 0, M) }
     for (let i = N; i < Math.ceil(N / 3) * 3; i++) mallas[i % 3].setMatrixAt((i / 3) | 0, M.makeTranslation(0, -50, 0))
     mallas.forEach(x => { x.instanceMatrix.needsUpdate = true })
   }
-  return { grupo: g, mueve }
+  return { grupo: g, mueve, anda }
 }
 
 /** mio: la vela propia, sin piloto y con las cuerdas abiertas para la vista en primera persona. */
