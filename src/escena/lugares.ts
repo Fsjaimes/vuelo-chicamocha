@@ -3,8 +3,9 @@ import { V, mezcla, suave } from './util'
 
 /** De coordenadas reales a la escena: x crece al este y z al sur. Son las mismas cuentas de herramientas/real.py */
 export const sitio = (lat: number, lon: number) => ({ x: (lon + 73.025) * 1215.9, z: -(lat - 6.785) * 1216.6 })
-/** Ubicaciones de OpenStreetMap. */
-export const PUEBLO = sitio(6.7531, -72.9734)
+/** Ubicaciones de OpenStreetMap. Cepitá va unos metros más arriba de su punto exacto: a esta escala las casas son grandes y las últimas caían al río. */
+const cepita = sitio(6.7531, -72.9734)
+export const PUEBLO = { x: cepita.x + 0.5, z: cepita.z - 1.5 }
 /** La casa del balcón, en un costado de la plaza. */
 export const CASA = { x: PUEBLO.x - 0.52, z: PUEBLO.z - 1.25 }
 export const PUENTE = sitio(6.8241, -73.00405)

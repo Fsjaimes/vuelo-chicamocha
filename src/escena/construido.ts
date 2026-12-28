@@ -1,59 +1,9 @@
 import * as T from 'three'
 import type { Relieve } from './relieve'
-import { CASA, PUEBLO, PUENTE, sitio } from './lugares'
-import { ALA, FAROL, MATE, TEJA, VENTANA, barra, caja, copias, pinta, une, type Copia } from './piezas'
-import { TAU, V, azar } from './util'
-
-const poligono = (v: number[][], tono: string, tipo: number) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v.flat(), 3)); g.computeVertexNormals(); return pinta(g, tono, tipo) }
-/** Techo a dos aguas con alero. */
-function techo(w: number, y: number, h: number, d: number, tono = '#a4512f') {
-  const a = w / 2, b = d / 2, i = 0.025
-  const q = (p: number[], s: number[], t: number[], u: number[]) => [p, s, t, p, t, u]
-  return une([
-    poligono([...q([-a, y, -b], [a, y, -b], [a, y + h, 0], [-a, y + h, 0]), ...q([-a, y, b], [-a, y + h, 0], [a, y + h, 0], [a, y, b])], tono, TEJA),
-    poligono([...q([-a, y - i, -b], [-a, y + h - i, 0], [a, y + h - i, 0], [a, y - i, -b]), ...q([-a, y - i, b], [a, y - i, b], [a, y + h - i, 0], [-a, y + h - i, 0])], '#6a4230', MATE)])
-}
-export function casa(w: number, h: number, d: number, tono: string, puerta: string) {
-  const l = [caja(0, h / 2 - 0.05, 0, w, h + 0.1, d, tono), caja(0, 0.03, 0, w + 0.012, 0.1, d + 0.012, puerta), techo(w * 1.12, h - 0.015, d * 0.36, d * 1.24)]
-  l.push(poligono([[-w / 2, h, -d / 2], [-w / 2, h, d / 2], [-w / 2, h + d * 0.3, 0], [w / 2, h, d / 2], [w / 2, h, -d / 2], [w / 2, h + d * 0.3, 0]], tono, MATE))
-  for (const s of [-1, 1]) { const z = s * d / 2; l.push(caja(0, h * 0.34, z, w * 0.13, h * 0.68, 0.014, puerta)); for (const x of [-0.31, 0.31]) l.push(caja(x * w, h * 0.55, z, w * 0.18, h * 0.42, 0.012, puerta), caja(x * w, h * 0.55, z + s * 0.004, w * 0.12, h * 0.32, 0.012, '#3a2c24', VENTANA)); l.push(caja(s * w / 2, h * 0.55, 0, 0.012, h * 0.34, d * 0.2, '#3a2c24', VENTANA)) }
-  return une(l)
-}
-function iglesia() {
-  const b = '#f3e9d6', l = [caja(0, 0.32, 0.1, 0.72, 0.8, 1.5, b), caja(0, 0.45, -0.7, 0.86, 1, 0.12, b), caja(0, 0.2, -0.77, 0.2, 0.42, 0.03, '#5c3522'), caja(0, 0.66, -0.765, 0.15, 0.15, 0.02, '#3a2c24', VENTANA)]
-  l.push(techo(1.62, 0.72, 0.3, 0.9).rotateY(Math.PI / 2).translate(0, 0, 0.12))
-  l.push(poligono([[-0.43, 0.95, -0.64], [0, 1.22, -0.64], [0.43, 0.95, -0.64], [-0.43, 0.95, -0.76], [0.43, 0.95, -0.76], [0, 1.22, -0.76]], b, MATE))
-  for (const s of [-1, 1]) { const x = s * 0.5; l.push(caja(x, 0.6, -0.68, 0.24, 1.3, 0.26, b), caja(x, 1.28, -0.68, 0.28, 0.04, 0.3, '#d8c6a4'), caja(x, 1.43, -0.68, 0.2, 0.28, 0.22, b), caja(x, 1.43, -0.68, 0.09, 0.18, 0.232, '#3a2c24', VENTANA), pinta(new T.ConeGeometry(0.17, 0.26, 4).rotateY(Math.PI / 4).translate(x, 1.7, -0.68), '#a4512f', TEJA)) }
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) l.push(caja(s * 0.362, 0.42, -0.35 + i * 0.32, 0.012, 0.26, 0.09, '#3a2c24', VENTANA))
-  return une(l)
-}
-
-export function creaPueblo(r: Relieve, m: T.Material) {
-  const g = new T.Group(), rnd = azar(77), tipos = [casa(0.62, 0.25, 0.4, '#efe6d4', '#6c3a24'), casa(0.5, 0.27, 0.42, '#f1ead9', '#2f6a64'), casa(0.72, 0.4, 0.42, '#eadcc0', '#8a5a2a')], l: Copia[][] = [[], [], []]
-  const { x, z } = PUEBLO
-  for (let i = -2; i < 2; i++) for (let j = -2; j < 2; j++) {
-    const cx = x + (i + 0.5) * 1.7, cz = z + (j + 0.5) * 1.7
-    if (Math.hypot(cx - x, cz - z) > 3.6) continue
-    // cuatro frentes por manzana, mirando a la calle
-    for (const [dx, dz, giro] of [[0, -0.44, 0], [0, 0.44, 0], [-0.46, 0, 1], [0.46, 0, 1]]) for (const s of [-0.33, 0.33]) {
-      if (giro && Math.abs(s) > 0.3 && rnd() < 0.55) continue
-      const px = cx + dx + (giro ? 0 : s), pz = cz + dz + (giro ? s * 0.42 : 0)
-      if (Math.abs(px - x) < 0.95 && Math.abs(pz - z) < 0.95 || rnd() < 0.07) continue
-      if (Math.abs(px - CASA.x) < 0.62 && Math.abs(pz - CASA.z) < 0.5) continue
-      l[(rnd() * 3) | 0].push({ p: [px, r.altura(px, pz) + 0.01, pz], s: [0.92 + rnd() * 0.1, 0.9 + rnd() * 0.35, 0.9], r: giro ? Math.PI / 2 : 0, c: new T.Color().setHSL(0.08 + rnd() * 0.05, 0.35, 0.86 + rnd() * 0.14) })
-    }
-  }
-  tipos.forEach((t, i) => g.add(copias(t, l[i], m)))
-  g.add(copias(iglesia(), [{ p: [x, r.altura(x, z + 1.75), z + 1.62], s: 1 }], m))
-  const farol = une([barra(V(0, 0, 0), V(0, 0.36, 0), 0.008, 0.006, '#2c2420', 4), pinta(new T.SphereGeometry(0.022, 6, 4).translate(0, 0.37, 0), '#ffe2b0', FAROL)]), f: Copia[] = []
-  for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) f.push({ p: [x + i * 1.7 + 0.2, r.altura(x + i * 1.7, z + j * 1.7), z + j * 1.7 + 0.2], s: 1 })
-  g.add(copias(farol, f, m))
-  // fincas sueltas sobre la mesa
-  const fincas: Copia[] = []
-  for (let i = 0; i < 400 && fincas.length < 34; i++) { const a = -60 + rnd() * 62, b = -46 + rnd() * 50; if (r.pendiente(a, b) < 0.12 && r.altura(a, b) > 12) fincas.push({ p: [a, r.altura(a, b), b], s: 1.1, r: rnd() * 3 }) }
-  g.add(copias(tipos[0], fincas, m))
-  return g
-}
+import { PUENTE, sitio } from './lugares'
+import { ALA, MATE, barra, caja, copias, pinta, une } from './piezas'
+import { poligono } from './arquitectura'
+import { V } from './util'
 
 const LARGO = 7.6, ESCALA = 0.46
 /** Cruza por donde pasa la carretera real, a la altura de las dos orillas. y es la calzada. */
@@ -119,4 +69,3 @@ export function creaVuelo(m: T.Material, r: Relieve) {
   }
   return { grupo: g, mueve }
 }
-void TAU

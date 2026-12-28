@@ -3,6 +3,7 @@ import type { Relieve } from './relieve'
 import { PUEBLO, PUENTE } from './lugares'
 import { PUNTOS } from './camara'
 import { enParque } from './parque'
+import { arbolFino } from './arquitectura'
 import { MATE, barra, copias, follaje, pinta, une, type Copia } from './piezas'
 import { TAU, V, azar } from './util'
 
@@ -74,8 +75,7 @@ export function creaVegetacion(r: Relieve, m: T.Material, fino: boolean) {
   // arboleda del pueblo
   const pueblo: Copia[] = []
   for (let i = 0; i < 46; i++) { const a = rnd() * TAU, d = 3.7 + rnd() * 1.5, x = PUEBLO.x + Math.cos(a) * d, z = PUEBLO.z + Math.sin(a) * d * 0.85; if (r.altura(x, z) > 0.3) { pueblo.push({ p: [x, r.altura(x, z), z], s: 0.42 + rnd() * 0.4, r: a }); sombras.push({ x, z, s: 0.7 }) } }
-  for (const [a, b] of [[0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) pueblo.push({ p: [PUEBLO.x + a, r.altura(PUEBLO.x, PUEBLO.z), PUEBLO.z + b], s: 0.5, r: a * 9 })
-  grupo.add(copias(arbol(21, VERDE, 200), pueblo, m))
+  grupo.add(copias(arbolFino(21, VERDE), pueblo, m))
   /** Los matorrales y piedras lejanos miden un par de píxeles: no vale la pena dibujarlos. */
   const cuida = (o: T.Vector3) => { for (const e of menudas) e.malla.visible = Math.hypot(e.x - o.x, e.z - o.z, o.y) < 62 }
   return { grupo, sombras, cuida, triangulos: tri }
